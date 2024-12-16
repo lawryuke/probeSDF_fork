@@ -164,7 +164,7 @@ Drag and drop one of the exported files called "vol_0.zip" on the button "Choose
 
 # Data format
 
-Information about the data format used for the inputs of ProbeSDF can be found in scripts/Schedule.py.
+Information about the data format used for the inputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).
 
 # Internal dependencies
 
@@ -199,10 +199,11 @@ These libraries are downloaded by the installation script:
 
 # Project structure
 
-Most of the GUI is orchestrated from src/sequence/Sequence.cpp while the optimization loop is in src/sequence/DifferentialRendering.cpp (in the fonction named step()).
+Most of the GUI is orchestrated from [Sequence.cpp](src/sequence/Sequence.cpp) while the optimization loop is in [DifferentialRendering.cpp](src/sequence/DifferentialRendering.cpp) (in the fonction named step()).
 Part of the GPU code in written in cuda (src/sequence/cuda) while the rest is in GLSL shaders (resources/shaders).
 The shaders use syntax hacks so that they can be edited with a c++ editor, they are preprocessed into regular glsl at run time.
 
 
 # Changelog
 
+- 16/12/2024 Initial release.
