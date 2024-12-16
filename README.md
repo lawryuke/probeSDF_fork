@@ -1,15 +1,20 @@
 
-
 ![alt text](readme_images/Teaser.png "Teaser")
-
 
 # Project
 
-Welcome to the repository for our paper called "ProbeSDF".
+Welcome to the repository for our paper called "ProbeSDF", available [here](http://arxiv.org/abs/2412.10084).
+Please cite our work if you find it useful:
 
-Please cite the adjoining publication if you find this code useful:
-
-Briac Toussaint, Diego Thomas, Jean-Sébastien Franco, _ProbeSDF: Light Field Probes For Neural Surface Reconstruction_. December 2024.
+> @misc{toussaint2024probesdf,  
+> title={ProbeSDF: Light Field Probes for Neural Surface Reconstruction},  
+> author={Briac Toussaint and Diego Thomas and Jean-Sébastien Franco},  
+> year={2024},  
+> eprint={2412.10084},  
+> archivePrefix={arXiv},  
+> primaryClass={cs.CV},  
+> url={https://arxiv.org/abs/2412.10084},  
+> }
 
 # License
 
@@ -30,33 +35,33 @@ Assuming gcc-11 and cuda 11.7 are installed:
 - Intall the following packages:
   > sudo apt-get install -y xorg-dev
 - Clone the repo:
- > git clone -b ProbeSDF https://gitlab.inria.fr/btoussai/kinovisreconstruction.git  
- > cd kinovisreconstruction/  
+> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git
+> cd ProbeSDF/
 
- - Define your compiler and cuda path (make sure to adapt it to your specific cuda installation):
- > export CC=/usr/bin/gcc-11  
- > export CXX=/usr/bin/g++-11  
- > export CUDACXX=/usr/local/cuda-11.7/bin/nvcc  
- > export PATH="/usr/local/cuda-11.7/bin:\$PATH"  
- > export LD\_LIBRARY\_PATH="/usr/local/cuda-11.7/lib64:\$LD\_LIBRARY\_PATH"  
+- Define your compiler and cuda path (make sure to adapt it to your specific cuda installation):
+> export CC=/usr/bin/gcc-11  
+> export CXX=/usr/bin/g++-11  
+> export CUDACXX=/usr/local/cuda-11.7/bin/nvcc  
+> export PATH="/usr/local/cuda-11.7/bin:\$PATH"  
+> export LD\_LIBRARY\_PATH="/usr/local/cuda-11.7/lib64:\$LD\_LIBRARY\_PATH"
 
- - Run the install script to download and install the required libraries:
- > ./install_script.sh  
+- Run the install script to download and install the required libraries:
+> ./install_script.sh
 
 - Compile the main program:
 > mkdir Release  
 > cd Release  
 > cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=\$(pwd)/../libs_install -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-11 -DCMAKE_CUDA_FLAGS="-ccbin /usr/bin/g++-11"    
 > make -j  
-> cd ../  
+> cd ../
 
 ### Intallation on Windows
 
 Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
 
 - Clone the repo:
-> git clone -b ProbeSDF https://gitlab.inria.fr/btoussai/kinovisreconstruction.git  
-> cd kinovisreconstruction/
+> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git
+> cd ProbeSDF/
 
 - Run the install script to download and install the required libraries:
 > ./install_script_win.ps1
@@ -66,11 +71,11 @@ Assuming an appropriate version of Visual Studio and cuda is installed (tested w
 > cd build  
 > cmake .. -DCMAKE_PREFIX_PATH="\$install_dir" -DCMAKE_GENERATOR_TOOLSET="cuda=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.6"  
 > cmake --build . --target INSTALL --config Release -j  
-> cd ../  
+> cd ../
 
 - Copy the dlls in the Release folder:
 > cp ./libs_install/bin/assimp-vc143-mt.dll ./Release/  
-> cp ./libs_install/bin/glfw3.dll ./Release/  
+> cp ./libs_install/bin/glfw3.dll ./Release/
 
 ### Installing the python environment
 
@@ -87,14 +92,14 @@ Refer to the instructions given on the [Millimetric Humans](https://gitlab.inria
 
 Download the DTU preprocessed dataset from Voxurf's project page [here](https://github.com/wutong16/Voxurf?tab=readme-ov-file).
 Generate the configuration files with:
-> python ./scripts/run_dtu.py ./Release path/to/DTU/    
+> python ./scripts/run_dtu.py ./Release path/to/DTU/
 
-Run the reconstruction in headless mode on all the examples with:  
-> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours  
- 
+Run the reconstruction in headless mode on all the examples with:
+> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours
+
 Or use the gui to run one reconstruction at a time. You can run the evaluation with:
 
-> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables  
+> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables
 
 ## BlendedMVS Dataset
 
@@ -115,7 +120,7 @@ Or use the gui to run one reconstruction at a time. You can run the evaluation w
 The dataset can be downloaded using the script provided on the project page [here](https://github.com/synthesiaresearch/humanrf), after requesting access tokens.
 Here we only use the 1000th frame of each actor. Run the following to prepare a subset of the dataset for our method:
 
-> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/toActorsHQ_Subset -prepare_files  
+> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/toActorsHQ_Subset -prepare_files
 
 Run the reconstruction in headless mode and evaluate on all the examples with:
 > python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/toActorsHQ_Subset -run_ours -eval_psnr -eval_ours -gen_tables
@@ -123,12 +128,12 @@ Run the reconstruction in headless mode and evaluate on all the examples with:
 # Using the GUI
 
 Using DTU as an example, start by generating the configuration files with:
-> python ./scripts/run_dtu.py ./Release path/to/DTU/  
+> python ./scripts/run_dtu.py ./Release path/to/DTU/
 
 Launch the gui program with:
 > ./Release/ProbeSDF
 
-Go to the scene folder of your choice (here we use dtu_scan63) and drag and drop the file named "scene_config.txt" 
+Go to the scene folder of your choice (here we use dtu_scan63) and drag and drop the file named "scene_config.txt"
 on the "Scene config file" button, then click "Load scene".
 
 ![alt text](readme_images/drag_drop.png "drag_drop")
@@ -143,15 +148,15 @@ Key bindings:
 - "V" to enable / disable volumetric rendering.
 
 Important note:
-The state of almost all the user interface (sliders, checkboxes, windows) is saved into the "params.txt" file when the program is closed. 
-These parameters are shared with the headless program. 
+The state of almost all the user interface (sliders, checkboxes, windows) is saved into the "params.txt" file when the program is closed.
+These parameters are shared with the headless program.
 
 # Volumetric Renderer
 
-The raw volumetric data will be exported by default, in addition to the colored meshes for each level of detail. 
+The raw volumetric data will be exported by default, in addition to the colored meshes for each level of detail.
 
 You can visualize the reconstruction afterwards using the volumetric renderer:
-> ./Release/VolumetricRenderer  
+> ./Release/VolumetricRenderer
 
 Drag and drop one of the exported files called "vol_0.zip" on the button "Choose Volumetric File". Do the same with the schedule.json file on the button "Choose Schedule File" and click "Load".
 
@@ -195,7 +200,7 @@ These libraries are downloaded by the installation script:
 # Project structure
 
 Most of the GUI is orchestrated from src/sequence/Sequence.cpp while the optimization loop is in src/sequence/DifferentialRendering.cpp (in the fonction named step()).
-Part of the GPU code in written in cuda (src/sequence/cuda) while the rest is in GLSL shaders (resources/shaders). 
+Part of the GPU code in written in cuda (src/sequence/cuda) while the rest is in GLSL shaders (resources/shaders).
 The shaders use syntax hacks so that they can be edited with a c++ editor, they are preprocessed into regular glsl at run time.
 
 
