@@ -1,0 +1,468 @@
+"Window#MLP_FEATURES int 1
+BackgroundFilter#BackgroundFiltersDir string /scratch/briac/Filters
+BackgroundFilter#BackgroundsDir string /scratch/briac/Backgrounds
+BackgroundFilter#ColorPalette[0] vec4 0.000001 0.000001 0.000001 1.000000
+BackgroundFilter#ColorPalette[1] vec4 0.305882 0.211765 0.129412 1.000000
+BackgroundFilter#ColorPalette[2] vec4 0.152941 0.094118 0.058824 1.000000
+BackgroundFilter#ColorPalette[3] vec4 0.568627 0.372549 0.239216 1.000000
+BackgroundFilter#ColorPalette[4] vec4 0.690196 0.486275 0.333333 1.000000
+BackgroundFilter#ColorPalette[5] vec4 0.305882 0.207843 0.129412 1.000000
+BackgroundFilter#ColorPalette[6] vec4 0.603922 0.419608 0.278431 1.000000
+BackgroundFilter#ColorPalette[7] vec4 0.000000 0.000000 0.000000 0.000000
+BackgroundFilter#ColorPalette[8] vec4 0.000000 0.000000 0.000000 0.000000
+BackgroundFilter#ColorPalette[9] vec4 0.000000 0.000000 0.000000 0.000000
+BackgroundFilter#ColorPalette_0 vec4 0.000000 0.000000 0.000000 0.000000
+BackgroundFilter#ColorPalette_1 vec4 0.112773 0.796460 0.306383 0.000000
+BackgroundFilter#ColorPalette_2 vec4 0.745972 0.211606 0.853982 0.000000
+BackgroundFilter#ColorPalette_3 vec4 0.059515 0.000000 1.000000 0.000000
+BackgroundFilter#ColorPalette_4 vec4 1.000000 0.000000 0.000000 0.000000
+BackgroundFilter#ColorsPaletteCount int 1
+BackgroundFilter#DecisionBoundary float 0.350000
+BackgroundFilter#DecisionBoundary int 0
+BackgroundFilter#DecisionBoundary vec2 0.325000 0.396000
+BackgroundFilter#ExpectedBorderPixels float 1200.000000
+BackgroundFilter#ExpectedBorderPixels int 8845
+BackgroundFilter#ExpectedForegroundPixelBlocks float 600.000000
+BackgroundFilter#ExpectedForegroundPixelBlocks int 2835
+BackgroundFilter#FileSearchDir string /scratch/briac/Backgrounds
+BackgroundFilter#FilterDownscale int 2
+BackgroundFilter#FilterSmooth bool 1
+BackgroundFilter#FilterSmooth int 0
+BackgroundFilter#FilterSmoothApply bool 0
+BackgroundFilter#FilterSmoothDownscale bool 1
+BackgroundFilter#FilterSmoothUpscale bool 1
+BackgroundFilter#FilterThreshold float 0.603000
+BackgroundFilter#FilterThresholds vec4 2.000000 2.000000 2.000000 -0.433000
+BackgroundFilter#Gamma float 1.000000
+BackgroundFilter#ReliabilityThreshold float 0.000000
+BackgroundFilter#SkipBVHCompute bool 1
+BackgroundFilter#TotalBorderPixels int 150098
+BackgroundFilter#TotalForegroundPixelTiles int 36644
+BackgroundFilter#TotalForegroundPixels int 0
+BackgroundFilter#UseBackgroundColors bool 1
+BorderFlow#CascadeNum int 0
+BorderFlow#ImageDisplayMode int 0
+BorderFlow#LevelSet float 0.028000
+BorderFlow#SmoothPass bool 1
+BorderFlow#UpscalePass bool 1
+ComputeGradientShader#DDATest#Froxel vec2 0.000000 0.000000
+DDATest#CamIndex int 28
+DDATest#DepthTile vec2 49.000000 26.000000
+DDATest#FreeTile bool 0
+DDATest#Froxel vec3 2.000000 3.000000 0.000000
+DDATest#Interval int 0
+DDATest#Pixel vec2 81.000000 160.000000
+DDATest#RayLength float 6189.257812
+DDATest#Tile vec3 143.000000 211.000000 54.000000
+DDATest#TileByCrossing int 45
+DDATest#Voxel vec3 2.000000 0.000000 0.000000
+DifferentialRendering#ADAM bool 1
+DifferentialRendering#AlignNormalReg float 0.100000
+DifferentialRendering#AllocateOrDelete bool 0
+DifferentialRendering#AngularSmoothnessReg float 0.000000
+DifferentialRendering#AutoCoarseToFine bool 1
+DifferentialRendering#BackgroundColor vec4 0.000001 0.000001 0.000001 0.000000
+DifferentialRendering#BackgroundEntropyReg float 0.000000
+DifferentialRendering#BallooningReg float 0.000000
+DifferentialRendering#BallooningTerm float 0.000050
+DifferentialRendering#BaseColorLaplacianReg float 0.000230
+DifferentialRendering#BinarizationReg float 0.000100
+DifferentialRendering#BinarizationReg2D float 0.000000
+DifferentialRendering#BinarizationReg3D float 0.000000
+DifferentialRendering#BinarizationTerm float 0.000260
+DifferentialRendering#BinaryReg float 0.000000
+DifferentialRendering#CameraCorrectionAdamBeta vec2 0.900000 0.950000
+DifferentialRendering#CameraCorrectionLearningRate float 0.000000
+DifferentialRendering#CamsPerBatch int 4
+DifferentialRendering#ColorCorrectSmoothnessReg float 0.400000
+DifferentialRendering#ColorCorrectSpringinessReg float 0.000000
+DifferentialRendering#ColorDiscrepancyReg float 0.000000
+DifferentialRendering#ColorLearningRate float 0.010000
+DifferentialRendering#ColorSmoothingReg float 0.010000
+DifferentialRendering#ContinuityReg float 0.000000
+DifferentialRendering#ConvergenceThreshold float -6.000000
+DifferentialRendering#DEBUG bool 1
+DifferentialRendering#DeferredRendering bool 1
+DifferentialRendering#DeflateReg float 0.000000
+DifferentialRendering#DepthAgreementReg float 0.001320
+DifferentialRendering#DisplayRayTexels bool 0
+DifferentialRendering#DynamicVoxelAllocation bool 1
+DifferentialRendering#EikonalReg float 0.010000
+DifferentialRendering#EnableCameraCorrection bool 0
+DifferentialRendering#EnableOctreeCulling bool 0
+DifferentialRendering#ExpectedIntervals int 241
+DifferentialRendering#ExposureAdamBeta vec2 0.990000 0.999000
+DifferentialRendering#ExposureLearningRate float 0.001000
+DifferentialRendering#ExposureRegularization float 1.000000
+DifferentialRendering#ExposureRegularization vec2 0.010000 0.010000
+DifferentialRendering#FeaturesLaplacianReg float 0.010000
+DifferentialRendering#FrustumCulling bool 1
+DifferentialRendering#GaussianColorSmoothnessReg float 2.000000
+DifferentialRendering#GaussianKernelSigma float 1.000000
+DifferentialRendering#GaussianKernelSigmaColor float 0.600000
+DifferentialRendering#GaussianKernelSigmaNormal float 1.000000
+DifferentialRendering#GaussianKernelSigmaSDF float 0.000000
+DifferentialRendering#GaussianSmoothnessReg float 2.000000
+DifferentialRendering#GlobalLearningRate float 0.000000
+DifferentialRendering#GroundTruthReg float 1.000000
+DifferentialRendering#HiddenReg float 0.000000
+DifferentialRendering#IncompleteVisualHullMode bool 1
+DifferentialRendering#IterationsAtLevel0 int 36
+DifferentialRendering#IterationsAtLevel1 int 57
+DifferentialRendering#IterationsAtLevel2 int 50
+DifferentialRendering#IterationsAtLevel3 int 58
+DifferentialRendering#IterationsPerFrame ivec4 1 1 1 1
+DifferentialRendering#IterationsPerLevel ivec4 50 50 50 50
+DifferentialRendering#IterationsPerLod ivec4 500 1000 500 1000
+DifferentialRendering#LODSmoothnessReg float 0.000000
+DifferentialRendering#LaplacianColorReg float 0.100000
+DifferentialRendering#LaplacianReg float 0.100000
+DifferentialRendering#LearningRate float 0.010000
+DifferentialRendering#LightProbesAngularSmoothnessReg float 0.050000
+DifferentialRendering#LightProbesContinuityReg float 1.000000
+DifferentialRendering#LightProbesEnergyReg float 0.500000
+DifferentialRendering#LightProbesGlobalEnvReg float 2.000000
+DifferentialRendering#LightProbesLODSmoothnessReg float 0.000000
+DifferentialRendering#LightProbesLearningRate float 0.000000
+DifferentialRendering#LightProbesSigma float 0.500000
+DifferentialRendering#LightProbesSmoothReg float 0.010000
+DifferentialRendering#LightProbesbeta vec2 0.900000 0.990000
+DifferentialRendering#LimitMuliplier float 1.500000
+DifferentialRendering#LossPlotScale float 5.920000
+DifferentialRendering#MLPDataType int 0
+DifferentialRendering#MLPLearningRate float 0.010000
+DifferentialRendering#MLPbeta vec2 0.980000 0.995000
+DifferentialRendering#MaskReg float 0.000000
+DifferentialRendering#MaskRegularization float 1.000000
+DifferentialRendering#MaxSuperResLvl int 0
+DifferentialRendering#NoColorSpilling bool 0
+DifferentialRendering#NonStickRegularization float 0.000000
+DifferentialRendering#NormalReg float 3.000000
+DifferentialRendering#NormalsFiniteDiffSize float 0.510000
+DifferentialRendering#NormalsReg float 0.016800
+DifferentialRendering#OpacityLaplacianReg float 0.000930
+DifferentialRendering#OptimiseColorCorrection bool 1
+DifferentialRendering#OptimiseExposureCorrection bool 0
+DifferentialRendering#OptimizeColorCorrection bool 1
+DifferentialRendering#OptimizePerCamLatentCode bool 1
+DifferentialRendering#OptimizePerChannelColorCorrection bool 1
+DifferentialRendering#OptimizeWithinLightSpots bool 1
+DifferentialRendering#PhotoReg float 1.000000
+DifferentialRendering#PhotometricLossWeight float 1.000000
+DifferentialRendering#RayBoostingWeight float 5.000000
+DifferentialRendering#RayLearningWeight float 5.000000
+DifferentialRendering#RayTexelLayerToDisplay int 0
+DifferentialRendering#ReflectiveSparsityReg float 0.000000
+DifferentialRendering#RemoveOutsideFOV bool 0
+DifferentialRendering#RepeatMode bool 0
+DifferentialRendering#SDF_OFFSET float 0.000000
+DifferentialRendering#SHLaplacianReg float 0.000280
+DifferentialRendering#SHParcimonyReg float 0.000290
+DifferentialRendering#SHReg float 0.000500
+DifferentialRendering#ShaderEmulator bool 0
+DifferentialRendering#ShowColorCorrection bool 1
+DifferentialRendering#ShowExposureCorrection bool 1
+DifferentialRendering#SigmoidReg float 2.000000
+DifferentialRendering#SmoothFeaturesReg float 0.000000
+DifferentialRendering#SmoothGaussianReg float 0.100000
+DifferentialRendering#SmoothKernelSizeReg float 0.000000
+DifferentialRendering#SmoothNormalReg float 0.010000
+DifferentialRendering#SmoothRoughnessReg float 0.010000
+DifferentialRendering#SmoothTSDFGradReg float 0.050000
+DifferentialRendering#SmoothTSDFReg float 0.010000
+DifferentialRendering#SpecularityReg float 10.000000
+DifferentialRendering#SpecularitySmoothness float 10.000000
+DifferentialRendering#SuperResLvl int 0
+DifferentialRendering#TSDFCutoff float 3.000000
+DifferentialRendering#TSDFInverseSlope float 4.000000
+DifferentialRendering#TSDFLearningRate float 0.010000
+DifferentialRendering#TSDFLearningWeight float 0.000000
+DifferentialRendering#TSDFReg float 0.025990
+DifferentialRendering#TSDF_REMOVAL_THRESHOLD float 0.500000
+DifferentialRendering#TVReg float 0.000000
+DifferentialRendering#TargetRoughness float 0.545000
+DifferentialRendering#UnitNormalReg float 1.000000
+DifferentialRendering#UnreliableVisualHullMode bool 0
+DifferentialRendering#UseFloat32MLP bool 1
+DifferentialRendering#VolumeRenderingVoxelsLOD float 0.000000
+DifferentialRendering#ZNCCReg float 0.000000
+DifferentialRendering#activeCameras0 ivec4 -1 -1 0 0
+DifferentialRendering#activeCameras1 ivec4 0 0 0 0
+DifferentialRendering#activeCameras2 ivec4 0 0 0 0
+DifferentialRendering#activeCameras3 ivec4 0 0 0 0
+DifferentialRendering#beta vec2 0.980000 0.995000
+DifferentialRendering#checkpointsSpacing int 1
+DifferentialRendering#insideThreshold float -0.550000
+DifferentialRendering#mlpFeatureScaleReg float 0.000000
+DifferentialRendering#mlpSparsityLoss float 0.000000
+DifferentialRendering#mlpSparsityReg float 0.000000
+DifferentialRendering#outsideThreshold float 0.550000
+DifferentialRendering#plotXAxisTime bool 0
+DifferentialRendering#samplingSpacing int 10
+DifferentialRendering#skipInactiveCamerasError bool 1
+DifferentialRendering#skipInactiveCamerasIntegration bool 1
+DifferentialRendering#testCameras0 ivec4 -1 -1 0 0
+DifferentialRendering#testCameras1 ivec4 0 0 0 0
+DifferentialRendering#testCameras2 ivec4 0 0 0 0
+DifferentialRendering#testCameras3 ivec4 0 0 0 0
+EnvMap#Enable bool 1
+EnvMap#FileSearchDir string .
+EnvMap#MaxCorner vec3 4.563000 5.393000 -4.681000
+EnvMap#MinCorner vec3 -4.207000 -0.019500 4.859000
+Envmap#DepthVoxels int 32
+Envmap#FarPlane float 20.000000
+Envmap#Layers int 15
+Envmap#OptimizeEnvmap bool 0
+Envmap#Resolution int 1024
+Envmap#ResolutionFactor float 0.500000
+Envmap#SHBands int 4
+Envmap#SHOrder int 4
+Envmap#Spacing float 1.050000
+Envmap#Spacing int 1
+GUIs#MainWindowOpened bool 1
+GUIs#VramUsage float 8084.000000
+IterationsPerLod custom {array int 8 500 1000 2000 2000 1000 2000 2000 2000 }
+MeshSequence#SelectedLOD int 0
+MeshSequence#Speed float 1.000000
+MeshSequence#UseColors bool 1
+PointCloud#BVH_level int -1
+PointCloud#Depth float 1.000000
+PointCloud#DepthModulation float 1.000000
+PointCloud#DepthmapSelection int -1
+PointCloud#DrawLUT bool 0
+PointCloud#LUTRowSelection int 0
+PointCloud#MaxDepthMapPixels float 0.000000
+PointCloud#MaxIterations int 10
+PointCloud#PointCount int 100
+PointCloud#RenderPoints bool 0
+PointCloud#UseShaderEmulator bool 0
+PointCloud#ViewpointSelection int 27
+PointCloud#activeCameras ivec4 -1 -1 -1 -1
+PointCloud#activeCameras0 ivec4 0 0 0 0
+PointCloud#activeCameras1 ivec4 0 0 0 0
+PointCloud#activeCameras2 ivec4 0 0 0 0
+PointCloud#activeCameras3 ivec4 0 0 0 0
+ReconstructionVolume#Density custom {array float 8 35.000000 30.000000 25.000000 20.000000 15.000000 10.000000 10.000000 10.000000 }
+ReconstructionVolume#Density float 40.000000
+ReconstructionVolume#DrawEnvmapPlaneCut bool 1
+ReconstructionVolume#DrawFeaturesPlane bool 1
+ReconstructionVolume#DrawPlaneCut bool 1
+ReconstructionVolume#EnvmapPlaneCutAxis int 0
+ReconstructionVolume#EnvmapPlaneCutFace int 15
+ReconstructionVolume#EnvmapPlaneCutLerpedValues bool 1
+ReconstructionVolume#EnvmapPlaneCutMode int 0
+ReconstructionVolume#EnvmapPlaneCutOffset float -0.764000
+ReconstructionVolume#EnvmapPlaneCutSelectedSHCoeff int -1
+ReconstructionVolume#EnvmapPlaneCutType int 0
+ReconstructionVolume#FeaturePlaneBand int 0
+ReconstructionVolume#GroundHeight float 0.000000
+ReconstructionVolume#GroundRasterMode int 1
+ReconstructionVolume#GroundRenderMode int 0
+ReconstructionVolume#GroundResolution int 256
+ReconstructionVolume#MaxStepSize float 1.000000
+ReconstructionVolume#MaxVertices float 60000.000000
+ReconstructionVolume#MinStepSize float 0.100000
+ReconstructionVolume#OctreeLevels int 10
+ReconstructionVolume#PlaneCutAxis int 1
+ReconstructionVolume#PlaneCutConvolvedTSDF bool 1
+ReconstructionVolume#PlaneCutConvolvedValues bool 0
+ReconstructionVolume#PlaneCutConvolvedVoxels bool 1
+ReconstructionVolume#PlaneCutFeatureAxis int 0
+ReconstructionVolume#PlaneCutFeatureBand int 0
+ReconstructionVolume#PlaneCutFlipped bool 0
+ReconstructionVolume#PlaneCutGradients bool 0
+ReconstructionVolume#PlaneCutGradients int 0
+ReconstructionVolume#PlaneCutHW_LERP bool 0
+ReconstructionVolume#PlaneCutLightProbeHemisphere int 0
+ReconstructionVolume#PlaneCutLightProbeLOD int 0
+ReconstructionVolume#PlaneCutMode int 0
+ReconstructionVolume#PlaneCutOffset float 0.210000
+ReconstructionVolume#PlaneCutRasterMode int 0
+ReconstructionVolume#PlaneCutSelectedSHCoeff int 0
+ReconstructionVolume#PlaneCutSuperType int 0
+ReconstructionVolume#PlaneCutTransparencySpatialGradient bool 0
+ReconstructionVolume#PlaneCutType int 0
+ReconstructionVolume#PlaneCutVoxelsLOD int 0
+ReconstructionVolume#PlaneOffset float 0.472000
+ReconstructionVolume#PlaneSelection int 1
+ReconstructionVolume#RemoveGround bool 0
+ReconstructionVolume#RenderMesh bool 1
+ReconstructionVolume#SDF_OFFSET float 0.000000
+ReconstructionVolume#SelectedDepthMap int -1
+ReconstructionVolume#ShowDepthMaps bool 0
+ReconstructionVolume#ShowLODOffset bool 0
+ReconstructionVolume#StepSize float 0.100000
+ReconstructionVolume#UseGround bool 0
+ReconstructionVolume#VolumeExtent vec3 2.000000 2.000000 2.000000
+ReconstructionVolume#VolumeMinCorner vec3 -1.000000 -1.000000 -1.000000
+ReconstructionVolume#VoxelSize float 2.000000
+ReconstructionVolume#activeChannels int -1
+ReconstructionVolume#selectChannels bool 0
+ReconstructionVolume#useColors bool 0
+ReconstructionVolume#useNormalShading bool 0
+ReconstructionVolume#useVolumeColors bool 0
+SceneReferenceFrame#FrustumsLength float 0.500000
+SceneReferenceFrame#GlobalExposure float 1.000000
+SceneReferenceFrame#Rotation vec3 170.000000 0.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow0 vec4 148.102325 0.000000 0.000000 -85.848335
+SceneReferenceFrame#ScaleMatrixRow1 vec4 0.000000 148.102325 0.000000 -49.683117
+SceneReferenceFrame#ScaleMatrixRow2 vec4 0.000000 0.000000 148.102325 691.470825
+SceneReferenceFrame#ScaleMatrixRow3 vec4 0.000000 0.000000 0.000000 1.000000
+SceneReferenceFrame#SceneRotation vec3 -120.000000 0.000000 0.000000
+SceneReferenceFrame#SceneScale float 1.000000
+SceneReferenceFrame#SceneTranslation vec3 0.000000 0.000000 0.000000
+SceneReferenceFrame#Translation vec3 0.000000 0.000000 0.000000
+Sequence#Animate bool 0
+Sequence#AnimateTimer float 0.013113
+Sequence#ApplyExposureCorrection bool 0
+Sequence#AutoEval bool 0
+Sequence#AutoExport bool 1
+Sequence#BrushRadius float 0.017996
+Sequence#CursorNDCPos vec2 -2.985527 1.885916
+Sequence#CursorPixelPos vec2 2.229663 2.304431
+Sequence#DrawBorder bool 0
+Sequence#DrawBorderBVH bool 0
+Sequence#DrawObservedImage bool 1
+Sequence#ExportDir string 
+Sequence#ExportIterations int 60
+Sequence#ExportMeshes bool 0
+Sequence#ExportVolumetricData bool 1
+Sequence#FileSearchDir string .
+Sequence#FilterThreshold float 0.289000
+Sequence#FullAuto bool 0
+Sequence#GTMesh string /home/btoussai/Bureau/Voxurf/logs/dtu/workdir/scan24/fine/meshes/24_workdir_final.ply
+Sequence#ImageDisplayMode int 0
+Sequence#LevelSet float 0.006000
+Sequence#LoadAllViewPoints bool 1
+Sequence#RemoveDistortion bool 0
+Sequence#RenderMeshAlone bool 0
+Sequence#ReversedAnimation bool 0
+Sequence#SelectedCamera int 23
+Sequence#SelectedLOD int 0
+Sequence#SelectedTimestamp int 0
+Sequence#SideBySideViews bool 0
+Sequence#SkipVisualHull bool 0
+Sequence#TakeSelectedCameraVewpoint bool 0
+Sequence#UseGroundTruthGeometry bool 0
+Sequence#VRAMUsage float 0.376320
+Sequence#doNotUseOriginalImage bool 0
+Sequence#useColors bool 0
+SparseGrid#DrawPlaneCut bool 1
+SparseGrid#IsPlaneVisible bool 1
+SparseGrid#LaplacianWeight float 0.115800
+SparseGrid#MaxVertices float 30000.000000
+SparseGrid#MinTilesBufferCapacity int 440972
+SparseGrid#PhotometricWeight float 0.000000
+SparseGrid#PlaneCutFlipped bool 0
+SparseGrid#PlaneCutGradients bool 1
+SparseGrid#PlaneCutGradients int 0
+SparseGrid#PlaneCutMode int 0
+SparseGrid#PlaneCutRasterMode int 0
+SparseGrid#PlaneCutTransparency bool 0
+SparseGrid#PlaneCutTransparencyGradient bool 0
+SparseGrid#PlaneCutTransparencyOnly bool 1
+SparseGrid#PlaneCutTransparencySpatialGradient bool 0
+SparseGrid#PlaneOffset float -0.066000
+SparseGrid#PlaneSelection int 1
+SparseGrid#RenderMesh bool 1
+SparseGrid#RenderTSDFTiles bool 0
+SparseGrid#SDF_OFFSET float 0.500000
+SparseGrid#ShaderEmulator bool 0
+SparseGrid#ShowLODOffset bool 0
+SparseGrid#Smoothing float 0.000000
+SparseGrid#StepSize float 1.000000
+SparseGrid#TSDFTilesDim vec3 1024.000000 478.000000 1024.000000
+SparseGrid#TileSize float 5.000000
+SparseGrid#VolumeMinCorner vec3 -2.520000 -0.025000 -2.913000
+SparseGrid#VoxelSize float 1.250000
+SparseGrid#activeChannels int -1
+SparseGrid#mu float 0.100000
+SparseGrid#selectChannels bool 1
+SparseGrid#useColors bool 0
+SparseGrid#useVolumeColors bool 1
+SparseVoxelOctree#BackgroundColor vec4 0.804270 0.804262 0.804262 0.000000
+SparseVoxelOctree#PreAllocatedLevels int 5
+SparseVoxelOctree#VolumeRenderingVoxelsLOD float 0.000000
+Window#360Mode bool 0
+Window#ADAMGradientsEncoding int 2
+Window#ADAMGradsFormat string rgba8
+Window#ANGULAR_FEATURES_SH_ORDER int 4
+Window#AutoLoad bool 0
+Window#AutoLoadBackgrounds bool 1
+Window#AutoLoadEnvMap bool 0
+Window#AutoQuit bool 0
+Window#AutoSave bool 1
+Window#BackgroundColor vec4 0.000000 0.000000 1.000000 1.000000
+Window#BackgroundFiltersDir string C:\Users\Briac\git\KinovisReconstruction\resources
+Window#BackgroundsDir string None
+Window#CalibrationFile string calib.xml
+Window#ChooseSceneConfigFileDlgKey string /scratch/briac/DTU_idr/scan122/scene_config.txt
+Window#ConvolutedVoxelsEncoding int 0
+Window#ConvolvedVoxelsEncoding int 1
+Window#DownScaleImages int 0
+Window#EXRImages bool 0
+Window#EnvMapFile string /home/btoussai/Bureau/datasets/metal_sphere/forest-128x64.exr
+Window#ExportDir string /home/btoussai/Bureau/DTU/dtu_scan63/ours
+Window#ExportMeshes bool 1
+Window#ExportRenders bool 1
+Window#ExportSceneConfigDlgKey string /scratch/briac/nerf_synthetic/lego
+Window#ExportVolumetricData bool 1
+Window#FileSearchDir string /scratch/briac/nerf_synthetic/lego
+Window#FileSearchDir2 string C:\Users\Briac\git\KinovisReconstruction\00032\shortlong_soccer
+Window#FontIndex int 1
+Window#FontSize int 16
+Window#Fullscreen bool 0
+Window#GradientsEncoding int 1
+Window#GradientsFormat string 
+Window#HDR_GRADS int 0
+Window#HDR_LOSS int 0
+Window#HWLerpVoxelEncodingSize int 0
+Window#HWLerpVoxelsEncoding int 0
+Window#ImageEncoding int 1
+Window#MLPBands int 1
+Window#MLPCoeffs int 16
+Window#MLP_ANGULAR_FEATURES int 4
+Window#MLP_FEATURES int 8
+Window#MLP_SURFACE_FEATURES int 4
+Window#MasksDir string /home/btoussai/Bureau/DTU/scan118/masks
+Window#NormalsEncoding int 0
+Window#NormalsGradientsEncoding int 1
+Window#RawImages bool 0
+Window#ReloadFonts bool 0
+Window#RemoveGround bool 0
+Window#RenderMode int 1
+Window#RenderModePBR int 0
+Window#SHBANDS int 0
+Window#SHBands int 2
+Window#SampleBufferEncoding int 1
+Window#SampleBufferFormat string rgba8
+Window#SampleBufferTargetSize int 512
+Window#SceneConfigFile string /home/btoussai/Bureau/DTU/dtu_scan63/sceneconfig.txt
+Window#ScheduleFile string schedule.json
+Window#SequenceFile string sequence.xml
+Window#ShouldQuit bool 0
+Window#SigmoidRegGradientsEncoding int 1
+Window#SkipVisualHull bool 1
+Window#SpareVRAM bool 0
+Window#TENSOR_FEATURE_SIZE int 1
+Window#TSDFGradientsEncoding int 1
+Window#USE_KERNEL_SIZE bool 0
+Window#USE_REFLECTED_VEC bool 1
+Window#USE_ROUGHNESS bool 0
+Window#UnlimitedSampleBufferSize bool 1
+Window#UseBackgrounds bool 0
+Window#UseGroundTruthGeometry bool 1
+Window#UseMLP bool 1
+Window#UseMaks bool 0
+Window#UseMasks bool 1
+Window#UseVoxelMipMaps bool 0
+Window#VoxelsEncoding int 2
+Window#VoxelsFormat string rgba8
+Window#VoxelsSignedFormat string rgba8_snorm
+Window#Vsync bool 1
+Window#glClearColor vec4 0.587983 0.587977 0.587977 0.000000
+Window#height int 1163
+Window#imagePyramidLevels int 5
+Window#segmentationPyramidLevel int 2
+Window#useLevelsfDetail bool 0
+Window#width int 1920

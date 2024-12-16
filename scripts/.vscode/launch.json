@@ -1,0 +1,174 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "run_datacube",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_datacube.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release/",
+                "/kinovis-nas2/web/dataCube",
+                "/home/btoussai/Bureau/datacube",
+                "--names-list",
+                "kim-jea-dance",
+                "bob-jea-boxe",
+                "mia-opt-cartwheel",
+                // "ben-sho-run",
+                // "leo-jea-roll",
+                // "pat-opt-jump"
+                "-no-run"
+            ],
+            "justMyCode": true,
+            "subProcess": false
+        },
+        {
+            "name": "run_mvmannequins",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_mvmannequins.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release",
+                // "/home/btoussai/Bureau/datacube_scans_eval",
+                // "/home/btoussai/Bureau/datacube_scans/transformed",
+                "/disk/btoussai/CVPR2025/MVMannequins/MultiViewPreProcessed",
+                "/disk/btoussai/CVPR2025/MVMannequins/Scans",
+                // "-average_images",
+                // "-compute_masked_images",
+
+                // "-run_ours",
+                // "-run_ablations",
+                // "-run_ours_masked",
+                // "-run_ours_no_color_correct",
+                // "-run_ours_no_color_smooth",
+                // "-run_neus2",
+                // "-run_colmap",
+                // "-run_gaussian_splatting",
+
+                // "--run_neus2_customized_script_path",
+                // "/home/btoussai/Bureau/NeuS2/scripts/run_neus2_customized.py",
+                // "--voxurf_path",
+                // "/home/btoussai/Bureau/Voxurf/logs/kinovis_manikins/workdir",
+
+                // "-eval_chamfer",
+                // "-create_psnr_eval_masks",
+                // "-eval_psnr",
+
+                "-eval_ours",
+                // "-eval_ours_ablations",
+                // "-eval_ours_lods",
+                // "-eval_ours_masked",
+                // "-eval_ours_no_color_correct",
+                // "-eval_ours_no_color_smooth",
+                // "-eval_neus2",
+                // "-eval_realitycapture",
+                // "-eval_voxurf",
+                // "-eval_colmap",
+                // "-eval_2dgs",
+
+                "-gen_tables",
+            ],
+            "subProcess": false
+        },
+        {
+            "name": "run_actorshq",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_actorshq.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release",
+                "/home/btoussai/Bureau/mount/",
+                "/home/btoussai/Bureau/ActorsHQ_subset/",
+                // "-prepare_files",
+                // "-prepare_neus2_files",
+
+                // "-run_ours",
+
+                // "-eval_psnr",
+                "-eval_ours",
+                "-eval_voxurf",
+                "-eval_neus2",
+
+                "-gen_tables",
+            ],
+            "subProcess": false,
+            "guiEventLoop" : "none"
+        },
+        {
+            "name": "run_dtu",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_dtu.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release",
+                "/home/btoussai/Bureau/DTU/",
+                // "-make_neus2_config_files",
+
+                // "-run_ours",
+                // "-run_ours_ablations",
+
+                // "-eval_psnr",
+                // "-eval_chamfer",
+
+                "-eval_ours",
+                // "-eval_ours_ablations",
+                // "-eval_ours_lods",
+                // "-eval_voxurf",
+                // "-eval_neus2",
+                // "-eval_2dgs",
+                // "-eval_2dgsh",
+
+                "-gen_tables",
+            ],
+            "subProcess": false,
+            "guiEventLoop" : "none"
+        },
+        {
+            "name": "run_chu",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_chu.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release",
+                "-no-run",
+            ],
+            "subProcess": false,
+            "guiEventLoop" : "none"
+        },
+        {
+            "name": "run_bmvs",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_BlendedMVS.py",
+            "console": "integratedTerminal",
+            "args": [
+                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release",
+                "/home/btoussai/Bureau/BlendedMVS/",
+                // "-make_neus2_config_files",
+                
+                // "-run_ours",
+                // "-run_ablations",
+
+                // "-eval_psnr",
+                // "-eval_chamfer",
+
+                "-eval_ours_ablations",
+                "-eval_ours",
+                "-eval_neus2",
+                "-eval_voxurf",
+
+                "-gen_tables",
+            ],
+            "subProcess": false,
+            "guiEventLoop" : "none"
+        },
+    ]
+}
