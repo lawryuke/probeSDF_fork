@@ -35,7 +35,7 @@ Assuming gcc-11 and cuda 11.7 are installed:
 - Intall the following packages:
   > sudo apt-get install -y xorg-dev
 - Clone the repo:
-> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git
+> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
 > cd ProbeSDF/
 
 - Define your compiler and cuda path (make sure to adapt it to your specific cuda installation):
@@ -60,7 +60,7 @@ Assuming gcc-11 and cuda 11.7 are installed:
 Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
 
 - Clone the repo:
-> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git
+> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
 > cd ProbeSDF/
 
 - Run the install script to download and install the required libraries:
