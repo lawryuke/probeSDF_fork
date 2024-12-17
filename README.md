@@ -20,7 +20,11 @@ Please cite our work if you find it useful:
 
 This code is subject to a non-commerical [license](LICENSE.md).
 
-## Installation Requirements
+# Issues
+
+Issues, questions or suggestions can be posted on [this github repository](https://github.com/btoussai/ProbeSDF).
+
+# Installation Requirements
 
 - Nvidia GPU Series 3000 or 4000 (compute capability 8.6)
 - A minimum of 6GB of VRAM is required (DTU uses a bit more than 4GB, successfully tested on an rtx 3060 laptop GPU).
