@@ -77,6 +77,8 @@ Assuming an appropriate version of Visual Studio and cuda is installed (tested w
 > cp ./libs_install/bin/assimp-vc143-mt.dll ./Release/  
 > cp ./libs_install/bin/glfw3.dll ./Release/
 
+For laptops having both integrated and discrete gpus, make sure that the discrete gpu will be selected using the Windows graphics settings panel. 
+
 ### Installing the python environment
 
 > conda env create -f ./scripts/environment.yml  
@@ -120,12 +122,28 @@ Or use the gui to run one reconstruction at a time. You can run the evaluation w
 The dataset can be downloaded using the script provided on the project page [here](https://github.com/synthesiaresearch/humanrf), after requesting access tokens.
 Here we only use the 1000th frame of each actor. Run the following to prepare a subset of the dataset for our method:
 
-> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/toActorsHQ_Subset -prepare_files
+> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/to/ActorsHQ_Subset -prepare_files
 
 Run the reconstruction in headless mode and evaluate on all the examples with:
-> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/toActorsHQ_Subset -run_ours -eval_psnr -eval_ours -gen_tables
+> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/to/ActorsHQ_Subset -run_ours -eval_psnr -eval_ours -gen_tables
+
+## 4D Human Outfit Dataset
+
+You can request access to the dataset [here](https://kinovis.inria.fr/4dhumanoutfit/).
+The following command will extract 3 sequences from the dataset to "/local_path/to/4DHO" and then compute the reconstruction code on each frame.
+
+> python ./scripts/run_4dhumanoutfit.py ./Release /path/to/4DHO /local_path/to/4DHO --names-list kim-jea-dance bob-jea-boxe mia-opt-cartwheel
+
+# Headless reconstruction
+
+The python scripts above will compute the reconstructions using the headless program (i.e. no user interface). 
+On linux, the headless program uses EGL to create an opengl context so that it works even on server GPUs that are not plugged to a screen (or running the code through ssh).
+ Furthermore, the gpu can be selected using the --gpu flag. On windows, the context will just be created with a hidden window since EGL is not available. 
 
 # Using the GUI
+
+A graphical user interface is provided for convenience. It is particularly useful to visualize the cameras and to make sure that the reference frame is correctly defined. 
+The optimization can be seen in real time which is also useful to quickly finetune hyperparameters.
 
 Using DTU as an example, start by generating the configuration files with:
 > python ./scripts/run_dtu.py ./Release path/to/DTU/
@@ -147,9 +165,10 @@ Key bindings:
 - "P" to show / hide a planar cut of the volume.
 - "V" to enable / disable volumetric rendering.
 
-Important note:
+Note:
 The state of almost all the user interface (sliders, checkboxes, windows) is saved into the "params.txt" file when the program is closed.
-These parameters are shared with the headless program.
+These parameters are shared with the headless program so be careful to restore this file after experimenting with the sliders.
+The config file and the schedule file of the current scene will also be overwritten when closing the program. 
 
 # Volumetric Renderer
 
@@ -164,7 +183,7 @@ Drag and drop one of the exported files called "vol_0.zip" on the button "Choose
 
 # Data format
 
-Information about the data format used for the inputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).
+Information about the data format used for the inputs and outputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).
 
 # Internal dependencies
 

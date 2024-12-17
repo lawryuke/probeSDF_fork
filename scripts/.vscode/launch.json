@@ -5,15 +5,15 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "run_datacube",
+            "name": "run_4dhumanoutfit",
             "type": "debugpy",
             "request": "launch",
-            "program": "run_datacube.py",
+            "program": "run_4dhumanoutfit.py",
             "console": "integratedTerminal",
             "args": [
-                "/home/btoussai/Bureau/kinovisreconstruction/cmake-build-release/",
+                "./cmake-build-release/",
                 "/kinovis-nas2/web/dataCube",
-                "/home/btoussai/Bureau/datacube",
+                "/disk/btoussai/CVPR2025/4DHO",
                 "--names-list",
                 "kim-jea-dance",
                 "bob-jea-boxe",

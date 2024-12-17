@@ -27,12 +27,11 @@ parser = argparse.ArgumentParser(
                     prog='Run DataCube.py',
                     description='This program runs the reconstruction algorithm on given sequences of the datacube.',
                     epilog='')
-parser.add_argument('buildPath', type=str, help='Path to the build folder')
-parser.add_argument('remoteDatacubePath', type=str, help='Path to the datacube folder on the nas')
-parser.add_argument('localDatacubePath', type=str, help='Where to download the sequence')
-parser.add_argument('--names-list', nargs='+', default=[], help="Name of the sequences to be reconstructed")
-parser.add_argument('-no-run', dest='no_run', action='store_true', help="Use this if you do not want to run the reconstruction algorithm after the download is complete")
-parser.add_argument('-raw', dest='raw', action='store_true', help="Use this to use raw images and backgrounds")
+parser.add_argument('buildPath', type=str, help='Path to the build folder.')
+parser.add_argument('remote4DHOPath', type=str, help='Path to the dataset folder on the nas / where you downloaded it.')
+parser.add_argument('local4DHOPath', type=str, help='Where to unzip the sequences and where to store the reconstructions.')
+parser.add_argument('--names-list', nargs='+', default=[], help="A list of the names of the sequences to be reconstructed.")
+parser.add_argument('-no-run', dest='no_run', action='store_true', help="Use this if you do not want to run the reconstruction algorithm after the unzip is complete.")
 
 args = parser.parse_args()
 
@@ -49,38 +48,44 @@ VoxelSize = 2.0
 def getSchedule(lod):
     learning_rates = np.array([0.025, 0.01])
     mlp_learning_rates = np.array([0.01])
-    regs_schedule = np.array([0.025])
+    regs_schedule = np.array([0.1, 0.05])
     ColorSmoothingReg = 0.0
     SmoothNormalReg = 0.0
     density=np.array([10, 15])
     
     if lod == 4:
+        AngularFeaturesAngularSmoothness = 2.0
         iterations = 1000
     elif lod == 3:
+        AngularFeaturesAngularSmoothness = 2.0
         iterations = 1000
     elif lod == 2:
+        AngularFeaturesAngularSmoothness = 2.0
         iterations = 1000
     elif lod == 1:
+        AngularFeaturesAngularSmoothness = 3.0
         iterations = 1000
     elif lod == 0:
         learning_rates = np.array([0.01, 0.001])
         mlp_learning_rates = np.array([0.01, 0.001])
         regs_schedule = np.array([0.025])
         ColorSmoothingReg = regs_schedule
-        SmoothNormalReg = 0.25*regs_schedule
-        iterations = 500
+        SmoothNormalReg = 0.5*regs_schedule
+        AngularFeaturesAngularSmoothness = 4.0
+        iterations = 1000
 
     S = dict(LearningRate=learning_rates, 
             MLPLearningRate=mlp_learning_rates,
-            TSDFSmoothingReg=0.5*regs_schedule, 
-            EikonalReg=0.25*regs_schedule, 
-            FeaturesLaplacianReg=0.5*regs_schedule, 
+            TSDFSmoothingReg=2.0*regs_schedule, 
+            EikonalReg=0.5*regs_schedule, 
+            FeaturesLaplacianReg=1.0*regs_schedule, 
             SmoothNormalReg=SmoothNormalReg, 
             ColorSmoothingReg=ColorSmoothingReg,
             AngularFeaturesSpatialSmoothness=4*regs_schedule,
             batch_size=4,
             iterations=iterations,
-            density=density)
+            density=density,
+            AngularFeaturesAngularSmoothness=AngularFeaturesAngularSmoothness)
     return S
 
 
@@ -92,7 +97,6 @@ schedule = HyperParamsSchedule(NUM_LODS,
                             PhotometricLossWeight=40.0,
                             PhotometricLossEpsilon=0.025,
                             **getSchedule(4),
-                            AngularFeaturesAngularSmoothness=0.0,
                             EnvmapSmoothness=0.0,
                             EnvmapEikonal=0.0,
                             ColorCorrectSmoothnessReg=10.0,
@@ -104,7 +108,7 @@ schedule = HyperParamsSchedule(NUM_LODS,
                             GaussianSigma=0.8,
                             MinStepSize=0.2,
                             MaxStepSize=0.85,
-                            AllocationLimit=1.75)
+                            AllocationLimit=2.0)
 
 
 schedule.addLOD(LOD=3, **getSchedule(3), ColorCorrectSmoothnessReg=4.0)
@@ -132,35 +136,14 @@ config = SceneConfig(num_lods=NUM_LODS,
 schedule.makeTable()
 
 
-def unpack_raw(src, dst, begin, end):
-    subprocess.run([f"{build_folder}/mraw2img", src, dst, str(begin), str(end)]) 
-
-def average_bg(src, dst):
-    images = []
-    for f in glob.glob(pathname=src + "/*.png", recursive=True):
-        img = cv2.imread(f, cv2.IMREAD_UNCHANGED)
-        images += [img]
-    avg = np.mean(images, axis=0).astype(np.uint8)
-    cv2.imwrite(dst, avg)
-
-def make_silhouettes(src, dst):
-    for f in glob.glob(pathname=src + "/*.png", recursive=True):
-        img_name = os.path.basename(f)
-        img = cv2.imread(f, cv2.IMREAD_UNCHANGED)
-        binary_img = np.zeros_like(img)
-        binary_img[img > 0] = 255
-        cv2.imwrite(dst + "/" + img_name, binary_img)
-
-
-
 for seq_folder in args.names_list:
 
     person = seq_folder.split('-')[0]
 
-    datacube_path = args.remoteDatacubePath + "/" + person + "/" + seq_folder
-    dest_path = args.localDatacubePath + "/" + person + "/" + seq_folder
+    remote4DHOPath = args.remote4DHOPath + "/" + person + "/" + seq_folder
+    local4DHOPath = args.local4DHOPath + "/" + person + "/" + seq_folder
 
-    tree = ET.parse(datacube_path + "/" + "dataset.xml")
+    tree = ET.parse(remote4DHOPath + "/" + "dataset.xml")
     root = tree.getroot()
 
     mask=None
@@ -168,12 +151,10 @@ for seq_folder in args.names_list:
     BKG=None
     nbCam=None
     framerate=None
-    MRAW=None
-    BKG_MRAW=None
 
     def rec(parent):
 
-        global mask, calibration, BKG, nbCam, framerate, MRAW, BKG_MRAW
+        global mask, calibration, BKG, nbCam, framerate
         if parent.tag == "downloadables":
             mask = parent.find("MASKED").text
             calibration = parent.find("calibration").text
@@ -182,39 +163,30 @@ for seq_folder in args.names_list:
             nbCam = int(parent.text)
         if parent.tag == "framerate":
             framerate = int(parent.text)
-        if parent.tag == "MRAW":
-            MRAW = parent.text
-        if parent.tag == "BKG_MRAW":
-            BKG_MRAW = parent.text
         for child in parent:
             rec(child)
 
     rec(root)
 
-    calib_src = datacube_path + "/" + calibration
-    images_src = datacube_path + "/" + mask
-    backgrounds_src = datacube_path + "/" + BKG
+    calib_src = remote4DHOPath + "/" + calibration
+    images_src = remote4DHOPath + "/" + mask
+    backgrounds_src = remote4DHOPath + "/" + BKG
     backgrounds_src = os.path.realpath(backgrounds_src)
     backgrounds_src = backgrounds_src.split(".zip")[0]
     backgrounds_src = backgrounds_src.rsplit("-", 1)
     backgrounds_src = backgrounds_src[0] + backgrounds_src[1] + "_precalc.zip"
 
-    calib_dest = dest_path + "/" + calibration
-    images_dest = dest_path + "/" + mask
-    backgrounds_dest = dest_path + "/" + BKG
-
-    images_raw_src = datacube_path + "/" + MRAW
-    images_raw_dest = dest_path + "/" + MRAW
-    backgrounds_raw_src = datacube_path + "/" + BKG_MRAW
-    backgrounds_raw_dest = dest_path + "/" + BKG_MRAW
+    calib_dest = local4DHOPath + "/" + calibration
+    images_dest = local4DHOPath + "/" + mask
+    backgrounds_dest = local4DHOPath + "/" + BKG
 
     beginID = images_dest.split(".zip")[0].split("_")[-2]
     endID = images_dest.split(".zip")[0].split("_")[-1]
 
     try:
-        os.makedirs(dest_path)
+        os.makedirs(local4DHOPath)
     except FileExistsError:
-        print(dest_path + " already exists")
+        print(local4DHOPath + " already exists")
 
     def copy(src: str, dst: str, options:str = ""):
         if not os.path.isfile(dst):
@@ -228,48 +200,12 @@ for seq_folder in args.names_list:
             print(src + " already exists")   
 
     copy(calib_src, calib_dest)
-    if args.raw:
-        copy(images_raw_src, images_raw_dest)
-        copy(backgrounds_raw_src, backgrounds_raw_dest)
-
-        def unpack_raw_images(f):
-            camera_name = f[-8:-5]
-            f2 = images_raw_dest[0:-4] + "/MaskedImages/cam-"+camera_name
-            f3 = images_raw_dest[0:-4] + "/MaskedSilhouettes/cam-"+camera_name
-
-            try:
-                os.makedirs(f2)
-                unpack_raw(f, f2+"/img-%06d.png", -1, -1)
-                os.makedirs(f3)
-                make_silhouettes(f2, f3)
-            except FileExistsError:
-                print(f2 + " already exists")
-
-        def unpack_raw_backgrounds(f):
-            camera_name = f[-8:-5]
-            f2 = backgrounds_raw_dest[0:-4] + "/cam-"+camera_name
-            try:
-                os.makedirs(f2)
-                unpack_raw(f, f2+"/cam-%06d.png", -1, -1)
-                average_bg(f2, backgrounds_raw_dest[0:-4] + "/cam-{:d}.png".format(int(camera_name)))
-            except FileExistsError:
-                print(f2 + " already exists")
-
-
-        pool = multiprocessing.Pool()
-        pool.map(unpack_raw_images, glob.glob(pathname=images_raw_dest[0:-4] + "/**/*.mraw", recursive=True))
-        pool.map(unpack_raw_backgrounds, glob.glob(pathname=backgrounds_raw_dest[0:-4] + "/**/*.mraw", recursive=True))
-
-    else:
-        copy(images_src, images_dest)
-        copy(backgrounds_src, backgrounds_dest)
+    copy(images_src, images_dest)
+    copy(backgrounds_src, backgrounds_dest)
 
     backgrounds_dir = backgrounds_dest.split(".zip")[0]
     rgb_images_folder = images_dest.split(".zip")[0]
     sequence_file = rgb_images_folder + "/MaskedImages/sequence.xml"
-    backgrounds_dir_raw = backgrounds_raw_dest[0:-4]
-    sequence_file_raw = images_raw_dest[0:-4] + "/MaskedImages/sequence.xml"
-
     calib_file = calib_dest.split(".zip")[0]
 
     def writeSequence(sequence_file):
@@ -293,16 +229,16 @@ for seq_folder in args.names_list:
 
     writeSequence(sequence_file)
     config.specialize(calib_file=calib_file, 
-                            dest_path=dest_path, 
+                            dest_path=local4DHOPath, 
                             sequence_file=sequence_file, 
                             backgrounds_dir=backgrounds_dir,
-                            schedule_file=dest_path + "/schedule.json")
-    config.write(dest_path + "/scene_config.txt")
-    schedule.write(dest_path + "/schedule.json")
+                            schedule_file=local4DHOPath + "/schedule.json")
+    config.write(local4DHOPath + "/scene_config.txt")
+    schedule.write(local4DHOPath + "/schedule.json")
 
 
     if not args.no_run:
-        sceneconfig_path = dest_path + ("/scene_config.txt")
+        sceneconfig_path = local4DHOPath + ("/scene_config.txt")
         subprocess.run([f"{build_folder}/Headless", f"{sceneconfig_path}", beginID, endID], 
                        cwd = build_folder + "/../") 
 

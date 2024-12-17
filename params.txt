@@ -36,8 +36,8 @@ BackgroundFilter#FilterThresholds vec4 2.000000 2.000000 2.000000 -0.433000
 BackgroundFilter#Gamma float 1.000000
 BackgroundFilter#ReliabilityThreshold float 0.000000
 BackgroundFilter#SkipBVHCompute bool 1
-BackgroundFilter#TotalBorderPixels int 150098
-BackgroundFilter#TotalForegroundPixelTiles int 36644
+BackgroundFilter#TotalBorderPixels int 76047
+BackgroundFilter#TotalForegroundPixelTiles int 28160
 BackgroundFilter#TotalForegroundPixels int 0
 BackgroundFilter#UseBackgroundColors bool 1
 BorderFlow#CascadeNum int 0
@@ -144,7 +144,7 @@ DifferentialRendering#OpacityLaplacianReg float 0.000930
 DifferentialRendering#OptimiseColorCorrection bool 1
 DifferentialRendering#OptimiseExposureCorrection bool 0
 DifferentialRendering#OptimizeColorCorrection bool 1
-DifferentialRendering#OptimizePerCamLatentCode bool 1
+DifferentialRendering#OptimizePerCamLatentCode bool 0
 DifferentialRendering#OptimizePerChannelColorCorrection bool 1
 DifferentialRendering#OptimizeWithinLightSpots bool 1
 DifferentialRendering#PhotoReg float 1.000000
@@ -186,7 +186,7 @@ DifferentialRendering#UnreliableVisualHullMode bool 0
 DifferentialRendering#UseFloat32MLP bool 1
 DifferentialRendering#VolumeRenderingVoxelsLOD float 0.000000
 DifferentialRendering#ZNCCReg float 0.000000
-DifferentialRendering#activeCameras0 ivec4 -1 -1 0 0
+DifferentialRendering#activeCameras0 ivec4 -1 -1 15 0
 DifferentialRendering#activeCameras1 ivec4 0 0 0 0
 DifferentialRendering#activeCameras2 ivec4 0 0 0 0
 DifferentialRendering#activeCameras3 ivec4 0 0 0 0
@@ -201,7 +201,7 @@ DifferentialRendering#plotXAxisTime bool 0
 DifferentialRendering#samplingSpacing int 10
 DifferentialRendering#skipInactiveCamerasError bool 1
 DifferentialRendering#skipInactiveCamerasIntegration bool 1
-DifferentialRendering#testCameras0 ivec4 -1 -1 0 0
+DifferentialRendering#testCameras0 ivec4 -1 -1 15 0
 DifferentialRendering#testCameras1 ivec4 0 0 0 0
 DifferentialRendering#testCameras2 ivec4 0 0 0 0
 DifferentialRendering#testCameras3 ivec4 0 0 0 0
@@ -255,7 +255,7 @@ ReconstructionVolume#EnvmapPlaneCutOffset float -0.764000
 ReconstructionVolume#EnvmapPlaneCutSelectedSHCoeff int -1
 ReconstructionVolume#EnvmapPlaneCutType int 0
 ReconstructionVolume#FeaturePlaneBand int 0
-ReconstructionVolume#GroundHeight float 0.000000
+ReconstructionVolume#GroundHeight float 0.025000
 ReconstructionVolume#GroundRasterMode int 1
 ReconstructionVolume#GroundRenderMode int 0
 ReconstructionVolume#GroundResolution int 256
@@ -265,7 +265,7 @@ ReconstructionVolume#MinStepSize float 0.100000
 ReconstructionVolume#OctreeLevels int 10
 ReconstructionVolume#PlaneCutAxis int 1
 ReconstructionVolume#PlaneCutConvolvedTSDF bool 1
-ReconstructionVolume#PlaneCutConvolvedValues bool 0
+ReconstructionVolume#PlaneCutConvolvedValues bool 1
 ReconstructionVolume#PlaneCutConvolvedVoxels bool 1
 ReconstructionVolume#PlaneCutFeatureAxis int 0
 ReconstructionVolume#PlaneCutFeatureBand int 0
@@ -276,7 +276,7 @@ ReconstructionVolume#PlaneCutHW_LERP bool 0
 ReconstructionVolume#PlaneCutLightProbeHemisphere int 0
 ReconstructionVolume#PlaneCutLightProbeLOD int 0
 ReconstructionVolume#PlaneCutMode int 0
-ReconstructionVolume#PlaneCutOffset float 0.210000
+ReconstructionVolume#PlaneCutOffset float -0.015000
 ReconstructionVolume#PlaneCutRasterMode int 0
 ReconstructionVolume#PlaneCutSelectedSHCoeff int 0
 ReconstructionVolume#PlaneCutSuperType int 0
@@ -285,7 +285,7 @@ ReconstructionVolume#PlaneCutType int 0
 ReconstructionVolume#PlaneCutVoxelsLOD int 0
 ReconstructionVolume#PlaneOffset float 0.472000
 ReconstructionVolume#PlaneSelection int 1
-ReconstructionVolume#RemoveGround bool 0
+ReconstructionVolume#RemoveGround bool 1
 ReconstructionVolume#RenderMesh bool 1
 ReconstructionVolume#SDF_OFFSET float 0.000000
 ReconstructionVolume#SelectedDepthMap int -1
@@ -293,22 +293,22 @@ ReconstructionVolume#ShowDepthMaps bool 0
 ReconstructionVolume#ShowLODOffset bool 0
 ReconstructionVolume#StepSize float 0.100000
 ReconstructionVolume#UseGround bool 0
-ReconstructionVolume#VolumeExtent vec3 2.000000 2.000000 2.000000
-ReconstructionVolume#VolumeMinCorner vec3 -1.000000 -1.000000 -1.000000
+ReconstructionVolume#VolumeExtent vec3 5.000000 2.500000 5.000000
+ReconstructionVolume#VolumeMinCorner vec3 -2.000000 -0.250000 -2.000000
 ReconstructionVolume#VoxelSize float 2.000000
 ReconstructionVolume#activeChannels int -1
 ReconstructionVolume#selectChannels bool 0
 ReconstructionVolume#useColors bool 0
 ReconstructionVolume#useNormalShading bool 0
 ReconstructionVolume#useVolumeColors bool 0
-SceneReferenceFrame#FrustumsLength float 0.500000
+SceneReferenceFrame#FrustumsLength float 0.750000
 SceneReferenceFrame#GlobalExposure float 1.000000
 SceneReferenceFrame#Rotation vec3 170.000000 0.000000 0.000000
-SceneReferenceFrame#ScaleMatrixRow0 vec4 148.102325 0.000000 0.000000 -85.848335
-SceneReferenceFrame#ScaleMatrixRow1 vec4 0.000000 148.102325 0.000000 -49.683117
-SceneReferenceFrame#ScaleMatrixRow2 vec4 0.000000 0.000000 148.102325 691.470825
+SceneReferenceFrame#ScaleMatrixRow0 vec4 1.000000 0.000000 0.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow1 vec4 0.000000 1.000000 0.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow2 vec4 0.000000 0.000000 1.000000 0.000000
 SceneReferenceFrame#ScaleMatrixRow3 vec4 0.000000 0.000000 0.000000 1.000000
-SceneReferenceFrame#SceneRotation vec3 -120.000000 0.000000 0.000000
+SceneReferenceFrame#SceneRotation vec3 90.000000 45.000000 0.000000
 SceneReferenceFrame#SceneScale float 1.000000
 SceneReferenceFrame#SceneTranslation vec3 0.000000 0.000000 0.000000
 SceneReferenceFrame#Translation vec3 0.000000 0.000000 0.000000
@@ -337,14 +337,14 @@ Sequence#LoadAllViewPoints bool 1
 Sequence#RemoveDistortion bool 0
 Sequence#RenderMeshAlone bool 0
 Sequence#ReversedAnimation bool 0
-Sequence#SelectedCamera int 23
+Sequence#SelectedCamera int 22
 Sequence#SelectedLOD int 0
-Sequence#SelectedTimestamp int 0
+Sequence#SelectedTimestamp int 484
 Sequence#SideBySideViews bool 0
 Sequence#SkipVisualHull bool 0
 Sequence#TakeSelectedCameraVewpoint bool 0
 Sequence#UseGroundTruthGeometry bool 0
-Sequence#VRAMUsage float 0.376320
+Sequence#VRAMUsage float 3.248540
 Sequence#doNotUseOriginalImage bool 0
 Sequence#useColors bool 0
 SparseGrid#DrawPlaneCut bool 1
@@ -392,19 +392,19 @@ Window#AutoLoadBackgrounds bool 1
 Window#AutoLoadEnvMap bool 0
 Window#AutoQuit bool 0
 Window#AutoSave bool 1
-Window#BackgroundColor vec4 0.000000 0.000000 1.000000 1.000000
+Window#BackgroundColor vec4 0.000000 0.000000 0.000000 1.000000
 Window#BackgroundFiltersDir string C:\Users\Briac\git\KinovisReconstruction\resources
-Window#BackgroundsDir string None
-Window#CalibrationFile string calib.xml
+Window#BackgroundsDir string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/kim-jea-dance_BKG_2
+Window#CalibrationFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/kim-jea-dance_calibration.xml
 Window#ChooseSceneConfigFileDlgKey string /scratch/briac/DTU_idr/scan122/scene_config.txt
 Window#ConvolutedVoxelsEncoding int 0
 Window#ConvolvedVoxelsEncoding int 1
 Window#DownScaleImages int 0
 Window#EXRImages bool 0
 Window#EnvMapFile string /home/btoussai/Bureau/datasets/metal_sphere/forest-128x64.exr
-Window#ExportDir string /home/btoussai/Bureau/DTU/dtu_scan63/ours
+Window#ExportDir string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance
 Window#ExportMeshes bool 1
-Window#ExportRenders bool 1
+Window#ExportRenders bool 0
 Window#ExportSceneConfigDlgKey string /scratch/briac/nerf_synthetic/lego
 Window#ExportVolumetricData bool 1
 Window#FileSearchDir string /scratch/briac/nerf_synthetic/lego
@@ -437,12 +437,12 @@ Window#SHBands int 2
 Window#SampleBufferEncoding int 1
 Window#SampleBufferFormat string rgba8
 Window#SampleBufferTargetSize int 512
-Window#SceneConfigFile string /home/btoussai/Bureau/DTU/dtu_scan63/sceneconfig.txt
-Window#ScheduleFile string schedule.json
-Window#SequenceFile string sequence.xml
+Window#SceneConfigFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/scene_config.txt
+Window#ScheduleFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/schedule.json
+Window#SequenceFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/kim-jea-dance_MASKED_100_759/MaskedImages/sequence.xml
 Window#ShouldQuit bool 0
 Window#SigmoidRegGradientsEncoding int 1
-Window#SkipVisualHull bool 1
+Window#SkipVisualHull bool 0
 Window#SpareVRAM bool 0
 Window#TENSOR_FEATURE_SIZE int 1
 Window#TSDFGradientsEncoding int 1
@@ -450,11 +450,11 @@ Window#USE_KERNEL_SIZE bool 0
 Window#USE_REFLECTED_VEC bool 1
 Window#USE_ROUGHNESS bool 0
 Window#UnlimitedSampleBufferSize bool 1
-Window#UseBackgrounds bool 0
+Window#UseBackgrounds bool 1
 Window#UseGroundTruthGeometry bool 1
 Window#UseMLP bool 1
 Window#UseMaks bool 0
-Window#UseMasks bool 1
+Window#UseMasks bool 0
 Window#UseVoxelMipMaps bool 0
 Window#VoxelsEncoding int 2
 Window#VoxelsFormat string rgba8
@@ -463,6 +463,6 @@ Window#Vsync bool 1
 Window#glClearColor vec4 0.587983 0.587977 0.587977 0.000000
 Window#height int 1163
 Window#imagePyramidLevels int 5
-Window#segmentationPyramidLevel int 2
+Window#segmentationPyramidLevel int 1
 Window#useLevelsfDetail bool 0
 Window#width int 1920
