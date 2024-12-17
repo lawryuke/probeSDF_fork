@@ -421,7 +421,7 @@ schedule = HyperParamsSchedule(NUM_LODS,
                             EnvmapEikonal=0.0,
                             ColorCorrectSmoothnessReg=10.0,
                             MaskReg=0.0,
-                            MaskCarvingReg=0.0,
+                            MaskCarvingReg=0.25,
                             NonStickReg=0.0,
                             BinarizationReg2D=0.0,
                             BinarizationReg3D=0.0,
@@ -433,7 +433,7 @@ schedule = HyperParamsSchedule(NUM_LODS,
 schedule.addLOD(LOD=5, **getSchedule(5), ColorCorrectSmoothnessReg=4.0)
 schedule.addLOD(LOD=4, **getSchedule(4))
 schedule.addLOD(LOD=3, **getSchedule(3))
-schedule.addLOD(LOD=2, **getSchedule(2))
+schedule.addLOD(LOD=2, **getSchedule(2), MaskCarvingReg=0.0)
 schedule.addLOD(LOD=1, **getSchedule(1))
 schedule.addLOD(LOD=0, **getSchedule(0))
 
@@ -457,8 +457,6 @@ config = SceneConfig(num_lods=NUM_LODS,
                         BackgroundColor=(BG_GREY_LEVEL/255.0, BG_GREY_LEVEL/255.0, BG_GREY_LEVEL/255.0, 1))
 
 schedule.makeTable()
-
-schedule.schedules[NUM_LODS-1]["MaskCarvingReg"] = 0.25
 
 for sequence in sequences_dst:
     print(f"Processing sequence {sequence}...")

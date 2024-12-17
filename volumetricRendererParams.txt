@@ -28,7 +28,7 @@ DifferentialRendering#MLPLearningRate float 0.000000
 DifferentialRendering#MLPbeta vec2 0.000000 0.000000
 DifferentialRendering#NonStickRegularization float 0.000000
 DifferentialRendering#OptimiseExposureCorrection bool 0
-DifferentialRendering#OptimizePerCamLatentCode bool 1
+DifferentialRendering#OptimizePerCamLatentCode bool 0
 DifferentialRendering#OptimizePerChannelColorCorrection bool 0
 DifferentialRendering#OptimizeWithinLightSpots bool 0
 DifferentialRendering#PhotometricLossWeight float 0.000000
@@ -72,8 +72,8 @@ ReconstructionVolume#SDF_OFFSET float 0.000000
 ReconstructionVolume#ShowDepthMaps bool 0
 ReconstructionVolume#ShowLODOffset bool 0
 ReconstructionVolume#StepSize float 0.300000
-ReconstructionVolume#VolumeExtent vec3 2.000000 2.000000 2.000000
-ReconstructionVolume#VolumeMinCorner vec3 -1.000000 -1.000000 -1.000000
+ReconstructionVolume#VolumeExtent vec3 5.000000 2.500000 5.000000
+ReconstructionVolume#VolumeMinCorner vec3 -2.000000 -0.250000 -2.000000
 ReconstructionVolume#VoxelSize float 0.002000
 ReconstructionVolume#activeChannels int -1
 ReconstructionVolume#selectChannels bool 0
@@ -82,11 +82,11 @@ ReconstructionVolume#useNormalShading bool 0
 ReconstructionVolume#useVolumeColors bool 0
 SceneReferenceFrame#FrustumsLength float 0.500000
 SceneReferenceFrame#GlobalExposure float 1.000000
-SceneReferenceFrame#Rotation vec3 -120.000000 0.000000 0.000000
-SceneReferenceFrame#ScaleMatrixRow0 vec4 148.102325 0.000000 0.000000 0.000000
-SceneReferenceFrame#ScaleMatrixRow1 vec4 0.000000 148.102325 0.000000 0.000000
-SceneReferenceFrame#ScaleMatrixRow2 vec4 0.000000 0.000000 148.102325 0.000000
-SceneReferenceFrame#ScaleMatrixRow3 vec4 -85.848335 -49.683117 691.470825 1.000000
+SceneReferenceFrame#Rotation vec3 90.000000 45.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow0 vec4 1.000000 0.000000 0.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow1 vec4 0.000000 1.000000 0.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow2 vec4 0.000000 0.000000 1.000000 0.000000
+SceneReferenceFrame#ScaleMatrixRow3 vec4 0.000000 0.000000 0.000000 1.000000
 SceneReferenceFrame#SceneRotation vec3 0.000000 0.000000 0.000000
 SceneReferenceFrame#SceneScale float 1.000000
 SceneReferenceFrame#SceneTranslation vec3 0.000000 0.000000 0.000000
@@ -114,7 +114,7 @@ SparseGrid#useColors bool 1
 SparseGrid#useVolumeColors bool 0
 SparseVoxelOctree#BackgroundColor vec4 0.999993 1.000000 0.999990 0.000000
 SparseVoxelOctree#PreAllocatedLevels int 4
-VolumetricRenderer#SelectedTimestamp int 211
+VolumetricRenderer#SelectedTimestamp int 136
 VolumetricRenderer#selectedColorCorrectCam int 0
 Window#ANGULAR_FEATURES_SH_ORDER int 0
 Window#EXRImages bool 0
@@ -129,7 +129,7 @@ Window#MLP_FEATURES int 0
 Window#MLP_SURFACE_FEATURES int 0
 Window#RawImages bool 0
 Window#ReloadFonts bool 0
-Window#ScheduleFile string /home/btoussai/Bureau/DTU/dtu_scan63/schedule.json
+Window#ScheduleFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/schedule.json
 Window#ShouldQuit bool 0
 Window#USE_KERNEL_SIZE bool 0
 Window#USE_REFLECTED_VEC bool 0
@@ -137,10 +137,10 @@ Window#USE_ROUGHNESS bool 0
 Window#UseBackgrounds bool 0
 Window#UseMaskRegularization bool 0
 Window#VolumetricDir string /home/btoussai/Bureau/datacube/kim/kim-jea-dance/LOD0/vol_683.zip
-Window#VolumetricFile string /home/btoussai/Bureau/DTU/dtu_scan63/ours/LOD0/vol_0.zip
+Window#VolumetricFile string /disk/btoussai/CVPR2025/4DHO/kim/kim-jea-dance/LOD0/vol_136.zip
 Window#Vsync bool 1
 Window#glClearColor vec4 0.000001 0.000001 0.000001 0.000000
-Window#height int 1163
+Window#height int 1036
 Window#imagePyramidLevels int 0
 Window#segmentationPyramidLevel int 0
-Window#width int 1920
+Window#width int 1717

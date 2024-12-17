@@ -23,6 +23,7 @@ This code is subject to a non-commerical [license](LICENSE.md).
 ## Installation Requirements
 
 - Nvidia GPU Series 3000 or 4000 (compute capability 8.6)
+- A minimum of 6GB of VRAM is required (DTU uses a bit more than 4GB, successfully tested on an rtx 3060 laptop GPU).
 - cmake > 3.20
 - linux or windows
 - gcc/g++ (tested with 11.4) or visual studio (tested with version 22)
@@ -99,7 +100,7 @@ Generate the configuration files with:
 Run the reconstruction in headless mode on all the examples with:
 > python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours
 
-Or use the gui to run one reconstruction at a time. You can run the evaluation with:
+Or use the gui to run one reconstruction at a time. You can run the reconstruction then evaluate with:
 
 > python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables
 
@@ -113,7 +114,7 @@ Generate the configuration files with:
 Run the reconstruction in headless mode on all the examples with:
 > python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS -run_ours
 
-Or use the gui to run one reconstruction at a time. You can run the evaluation with:
+Or use the gui to run one reconstruction at a time. You can run the reconstruction then evaluate with:
 
 > python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS/ -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables
 
@@ -130,15 +131,15 @@ Run the reconstruction in headless mode and evaluate on all the examples with:
 ## 4D Human Outfit Dataset
 
 You can request access to the dataset [here](https://kinovis.inria.fr/4dhumanoutfit/).
-The following command will extract 3 sequences from the dataset to "/local_path/to/4DHO" and then compute the reconstruction code on each frame.
+The following command will extract 3 sequences from the dataset to "/local_path/to/4DHO" and then compute the reconstruction on each frame.
 
 > python ./scripts/run_4dhumanoutfit.py ./Release /path/to/4DHO /local_path/to/4DHO --names-list kim-jea-dance bob-jea-boxe mia-opt-cartwheel
 
 # Headless reconstruction
 
 The python scripts above will compute the reconstructions using the headless program (i.e. no user interface). 
-On linux, the headless program uses EGL to create an opengl context so that it works even on server GPUs that are not plugged to a screen (or running the code through ssh).
- Furthermore, the gpu can be selected using the --gpu flag. On windows, the context will just be created with a hidden window since EGL is not available. 
+On linux, the headless program uses EGL to create an opengl context so that it works even on server GPUs that are not plugged to a screen (or when running the code through ssh).
+ Furthermore, the gpu can be selected using the --gpu flag. On Windows, the context will just be created with a hidden window since EGL is not available. Selecting the GPU is not feasible programmatically so you have to do so in the graphics settings panel. 
 
 # Using the GUI
 
