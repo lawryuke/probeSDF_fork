@@ -183,8 +183,8 @@ public:
                               bool drawOnScreen=true,
                               vec2 uv_scale=vec2(1.0f));
 
-    void extractMeshVertexColors();
-    void extractMeshTexture(RenderingBase::VAO& vao, const std::string& dst, const int res, const int multisample);
+    void extractMeshVertexColors(const int MLPBiasCamera=0);
+    void extractMeshTexture(RenderingBase::VAO& vao, const std::string& dst, const int res, const int multisample, const int MLPBiasCamera);
 
     void renderAllViewpoints(AsyncLoader& async, const std::string& path, const int timestamp);
     void exportColorCorrection(const std::string &file);

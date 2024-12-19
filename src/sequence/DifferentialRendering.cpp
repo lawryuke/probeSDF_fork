@@ -2255,9 +2255,27 @@ void DifferentialRendering::renderVolumeInternal(int camIndex, int mlpCamIndex, 
 
 
 
-void DifferentialRendering::extractMeshVertexColors(){
+void DifferentialRendering::extractMeshVertexColors(const int MLPBiasCamera){
 
     prepareCudaData.prepareBatchData(dataManager.hyperparameters);
+    prepareCudaData.prepareCamDataForRender(
+            0,
+            0,
+            MLPBiasCamera,
+            false,
+            vec4(0),
+            false,
+            DebugVolumeRenderingMode-1,
+            DebugOtherVolumeRenderingMode,
+            Visualization_SH_Order,
+            img_render,
+            img_render_envmap,
+            false,
+            false,
+            0,
+            mousePos,
+            dda_buffer,
+            volume_render_steps_counter_buffer);
 
     glm::mat4 transform = SceneReferenceFrame::getSceneTransform();
     transform = glm::inverse(transform);
@@ -2272,9 +2290,29 @@ void DifferentialRendering::extractMeshVertexColors(){
 
 }
 
-void DifferentialRendering::extractMeshTexture(RenderingBase::VAO& vao, const std::string& dst, const int res, const int multisample){
+void DifferentialRendering::extractMeshTexture(RenderingBase::VAO& vao, const std::string& dst,
+                                               const int res, const int multisample,
+                                               const int MLPBiasCamera){
 
     prepareCudaData.prepareBatchData(dataManager.hyperparameters);
+    prepareCudaData.prepareCamDataForRender(
+            0,
+            0,
+            MLPBiasCamera,
+            false,
+            vec4(0),
+            false,
+            DebugVolumeRenderingMode-1,
+            DebugOtherVolumeRenderingMode,
+            Visualization_SH_Order,
+            img_render,
+            img_render_envmap,
+            false,
+            false,
+            0,
+            mousePos,
+            dda_buffer,
+            volume_render_steps_counter_buffer);
 
     glm::mat4 transform = SceneReferenceFrame::getSceneTransform();
     transform = glm::inverse(transform);
@@ -2336,7 +2374,7 @@ void DifferentialRendering::extractMeshTexture(RenderingBase::VAO& vao, const st
     tex2.makeImageHandleResident(true, GL_READ_WRITE);
 
     diffuseTexBordersShader.start();
-    for(int i=0; i<10; i++){
+    for(int i=0; i<2; i++){
         diffuseTexBordersShader.loadHandle("srcIMG", (i%2 == 0 ? tex : tex2).getImageHandle());
         diffuseTexBordersShader.loadHandle("dstIMG", (i%2 == 0 ? tex2 : tex).getImageHandle());
         glDispatchCompute(divUp(res, 16), divUp(res, 16), 1);

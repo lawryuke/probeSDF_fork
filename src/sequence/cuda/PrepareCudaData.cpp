@@ -355,7 +355,11 @@ void PrepareCudaData::prepareCamDataForRender(
     perCamData.UseBackgrounds = dataManager.useBackgrounds() && useBackground;
     perCamData.camIndex = color_correct_camera;
 
-    perCamData.imageSizeAtLOD = make_int2(dst->getWidth(), dst->getHeight());
+    if(dst){
+        perCamData.imageSizeAtLOD = make_int2(dst->getWidth(), dst->getHeight());
+    }else{
+        perCamData.imageSizeAtLOD = make_int2(0,0);
+    }
     perCamData.ImageLOD = ImageLOD;
 
     if(perCamData.UseBackgrounds){
@@ -368,8 +372,8 @@ void PrepareCudaData::prepareCamDataForRender(
             ((perCamData.imageSizeAtLOD.x + 7) / 8) *
             ((perCamData.imageSizeAtLOD.y + 7) / 8);
     perCamData.surfSizes = perCamData.imageSizeAtLOD;
-    perCamData.surf_Cinf_Tinf = dst->getCudaSurfObj();
-    perCamData.surf_Lo_Tinf = dst->getCudaSurfObj();
+    perCamData.surf_Cinf_Tinf = dst ? dst->getCudaSurfObj() : 0ULL;
+    perCamData.surf_Lo_Tinf = dst ? dst->getCudaSurfObj() : 0ULL;
     if(dst_envmap){
         perCamData.envmap_surf_Cinf_Tinf = dst_envmap->getCudaSurfObj();
     }

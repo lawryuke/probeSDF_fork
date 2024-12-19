@@ -183,7 +183,7 @@ void VolumetricDataLoader::finalSetupVolumetricData(
     grid.loadToMainThread(gridFileData);
 
     auto &gridData = dataManager.sparseGridData;
-    grid.DisplayedGridLevel = 0;
+//    grid.DisplayedGridLevel = 0;
     gridData.initialized = true;
 
     const ivec3 dims = ivec3(gridData.tsdf->getWidth(), gridData.tsdf->getHeight(), gridData.tsdf->getDepth());

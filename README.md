@@ -182,6 +182,11 @@ Drag and drop one of the exported files called "vol_0.zip" on the button "Choose
 
 ![alt text](readme_images/volume_render.png "VolumeRender")
 
+# Mesh simplification and texture extraction
+
+A python script is given (scripts/decimateMesh.py) to simplify and unwrap one or several meshes.
+Once the mesh is unwrapped, a texture can be extracted from the volume data instead of per-vertex colors using the TextureExtractor executable.
+
 # Data format
 
 Information about the data format used for the inputs and outputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).

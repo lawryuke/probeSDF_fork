@@ -35,22 +35,26 @@ void main(){
 
     vec4 C0 = imageLoad(src, ivec2(gl_GlobalInvocationID));
 
-    if(C0.w != 1.0f){
+    if(C0.w == 0.0f){
         float weights = 0.0f;
-        vec3 c = vec3(0.0f);
+        vec4 c = vec4(0.0f);
 
         int n=0;
-        const int L = 1;
+        const int L = 3;
         for(int i=-L; i<=L; i++){
             for(int j=-L; j<=L; j++){
                 vec4 color = imageLoad(src, ivec2(gl_GlobalInvocationID) + ivec2(i, j));
-                weights += color.w;
-                c += vec3(color) * color.w;
+                float weight = exp(-(i*i+j*j) * 0.2f);
+                c += color * weight;
                 n++;
             }
         }
 
-        C0 = vec4(c / (weights + 1.0E-3f), min(1.0f, (weights / n) * 1.5f));
+        if(c.w > 0){
+            C0 = c / c.w;
+        }
+    }else{
+        C0 /= C0.w;
     }
 
     imageStore(image2D(dstIMG), ivec2(gl_GlobalInvocationID), C0);
