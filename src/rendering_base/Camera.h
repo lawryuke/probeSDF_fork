@@ -20,14 +20,8 @@
 #include "../glm/vec4.hpp"
 #include "../glm/mat4x4.hpp"
 
-#include <functional>
-#define _USE_MATH_DEFINES
-#include <cmath>
+#include <vector>
 #include <numbers>
-
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
 
 #include "../imgui/imgui.h"
 

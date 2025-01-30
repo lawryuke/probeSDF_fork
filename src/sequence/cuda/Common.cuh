@@ -21,10 +21,6 @@
 #include <cuda_gl_interop.h>
 #include <surface_indirect_functions.h>
 
-template <typename T>
-__host__ __device__ inline T lerp(T v0, T v1, T t) {
-    return fma(t, v1, fma(-t, v0, v0));
-}
 __device__ inline __half2 lerp(__half2 v0, __half2 v1, __half2 t) {
     return __hfma2(t, v1, __hfma2(-t, v0, v0));
 }

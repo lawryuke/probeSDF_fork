@@ -13,7 +13,7 @@
 #define MYPROJECT_CUDAINPUTDATA_H
 
 #include <cuda_runtime_api.h>
-#include <stdint.h>
+#include <cstdint>
 #include <list>
 #include <vector>
 #include "helper_cuda.h"

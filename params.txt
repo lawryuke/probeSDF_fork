@@ -36,8 +36,8 @@ BackgroundFilter#FilterThresholds vec4 2.000000 2.000000 2.000000 -0.433000
 BackgroundFilter#Gamma float 1.000000
 BackgroundFilter#ReliabilityThreshold float 0.000000
 BackgroundFilter#SkipBVHCompute bool 1
-BackgroundFilter#TotalBorderPixels int 161907
-BackgroundFilter#TotalForegroundPixelTiles int 45405
+BackgroundFilter#TotalBorderPixels int 169611
+BackgroundFilter#TotalForegroundPixelTiles int 53122
 BackgroundFilter#TotalForegroundPixels int 0
 BackgroundFilter#UseBackgroundColors bool 1
 BorderFlow#CascadeNum int 0
@@ -338,14 +338,14 @@ Sequence#LoadAllViewPoints bool 1
 Sequence#RemoveDistortion bool 0
 Sequence#RenderMeshAlone bool 0
 Sequence#ReversedAnimation bool 0
-Sequence#SelectedCamera int 38
+Sequence#SelectedCamera int 39
 Sequence#SelectedLOD int 0
 Sequence#SelectedTimestamp int 0
 Sequence#SideBySideViews bool 0
 Sequence#SkipVisualHull bool 0
 Sequence#TakeSelectedCameraVewpoint bool 0
 Sequence#UseGroundTruthGeometry bool 0
-Sequence#VRAMUsage float 2.989299
+Sequence#VRAMUsage float 2.986845
 Sequence#doNotUseOriginalImage bool 0
 Sequence#useColors bool 0
 SparseGrid#DrawPlaneCut bool 1
@@ -403,7 +403,7 @@ Window#ConvolvedVoxelsEncoding int 1
 Window#DownScaleImages int 0
 Window#EXRImages bool 0
 Window#EnvMapFile string /home/btoussai/Bureau/datasets/metal_sphere/forest-128x64.exr
-Window#ExportDir string /disk/btoussai/CVPR2025/MVMannequins/MultiViewPreProcessed/kino-hx/ours_no_fresnel
+Window#ExportDir string /disk/btoussai/CVPR2025/MVMannequins/MultiViewPreProcessed/kinette-cos-hx/ours
 Window#ExportMeshes bool 1
 Window#ExportRenders bool 1
 Window#ExportSceneConfigDlgKey string /scratch/briac/nerf_synthetic/lego
@@ -438,7 +438,7 @@ Window#SHBands int 2
 Window#SampleBufferEncoding int 1
 Window#SampleBufferFormat string rgba8
 Window#SampleBufferTargetSize int 512
-Window#SceneConfigFile string /disk/btoussai/CVPR2025/MVMannequins/MultiViewPreProcessed/kino-hx/sceneconfig_no_fresnel.txt
+Window#SceneConfigFile string /disk/btoussai/CVPR2025/MVMannequins/MultiViewPreProcessed/kinette-cos-hx/scene_config_undistorted.txt
 Window#ScheduleFile string schedule.json
 Window#SequenceFile string sequence_undistorted.xml
 Window#ShouldQuit bool 0
