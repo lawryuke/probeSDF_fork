@@ -65,6 +65,7 @@ static const std::vector<std::string> params_config_subset = {
         "DifferentialRendering#OptimizeColorCorrection",
         "DifferentialRendering#OptimizePerCamLatentCode",
         "DifferentialRendering#OptimizeWithinLightSpots",
+        "DifferentialRendering#IgnoreFresnelTerm",
 
         "Envmap#OptimizeEnvmap",
         "Envmap#DepthVoxels",

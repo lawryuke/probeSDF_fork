@@ -384,6 +384,7 @@ public:
     bool& getOptimizeColorCorrection();
     bool& getOptimizePerChannelColorCorrection();
     bool& getOptimizeWithinLightSpots();
+    bool& getIgnoreFresnelTerm();
 
     HyperParameterScheduling schedule = {};
     Hyperparameters hyperparameters = {};

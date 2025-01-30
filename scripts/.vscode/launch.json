@@ -43,6 +43,7 @@
 
                 // "-run_ours",
                 // "-run_ablations",
+                //"-run_additional_ablations"
                 // "-run_ours_masked",
                 // "-run_ours_no_color_correct",
                 // "-run_ours_no_color_smooth",
@@ -59,8 +60,9 @@
                 // "-create_psnr_eval_masks",
                 // "-eval_psnr",
 
-                "-eval_ours",
+                // "-eval_ours",
                 // "-eval_ours_ablations",
+                "-eval_ours_additional_ablations",
                 // "-eval_ours_lods",
                 // "-eval_ours_masked",
                 // "-eval_ours_no_color_correct",

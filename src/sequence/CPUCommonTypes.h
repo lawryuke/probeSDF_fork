@@ -248,7 +248,7 @@ struct MLPCPU{
     BindlessBuffer<char> color_correct_buffer;
     BindlessBuffer<char> camera_latent_codes_buffer;
 
-	void init(int nbCams, int MLP_SURFACE_FEATURES, int MLP_ANGULAR_FEATURES, bool perCamLatentCode);
+	void init(int nbCams, int MLP_SURFACE_FEATURES, int MLP_ANGULAR_FEATURES, bool perCamLatentCode, bool disable_fresnel_term);
     void saveToDisk(std::basic_ostream<char>& f);
     void loadFromDisk(std::basic_istream<char>& f, bool makeResident, GLuint gpuBuffID);
 };

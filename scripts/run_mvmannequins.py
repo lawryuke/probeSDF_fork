@@ -61,6 +61,7 @@ parser.add_argument('-setup_images', dest='setup_images', action='store_true', h
 
 parser.add_argument('-run_ours', dest='run_ours', action='store_true', help="")
 parser.add_argument('-run_ablations', dest='run_ablations', action='store_true', help="")
+parser.add_argument('-run_additional_ablations', dest='run_additional_ablations', action='store_true', help="")
 parser.add_argument('-run_ours_masked', dest='run_ours_masked', action='store_true', help="")
 parser.add_argument('-run_neus2', dest='run_neus2', action='store_true', help="")
 
@@ -76,6 +77,7 @@ parser.add_argument('-eval_psnr', dest='eval_psnr', action='store_true', help=""
 
 parser.add_argument('-eval_ours', dest='eval_ours', action='store_true', help="")
 parser.add_argument('-eval_ours_ablations', dest='eval_ours_ablations', action='store_true', help="")
+parser.add_argument('-eval_ours_additional_ablations', dest='eval_ours_additional_ablations', action='store_true', help="")
 parser.add_argument('-eval_ours_lods', dest='eval_ours_lods', action='store_true', help="")
 parser.add_argument('-eval_ours_masked', dest='eval_ours_masked', action='store_true', help="")
 
@@ -766,10 +768,10 @@ if __name__ == '__main__':
 
         config.MLP_SURFACE_FEATURES, config.MLP_ANGULAR_FEATURES, config.ANGULAR_FEATURES_SH_ORDER = (MLP_SURFACE_FEATURES, MLP_ANGULAR_FEATURES, ANGULAR_FEATURES_SH_ORDER)
         config.specialize(calib_file=calib_file, 
-                                dest_path=sequence_path + "/ours", 
-                                sequence_file=sequence_file, 
-                                backgrounds_dir=backgrounds_dir,
-                                schedule_file="schedule.json")
+                            dest_path=sequence_path + "/ours", 
+                            sequence_file=sequence_file, 
+                            backgrounds_dir=backgrounds_dir,
+                            schedule_file="schedule.json")
         config.write(sequence_path + "/" + scene_config_file)
         schedule.write(sequence_path + "/schedule.json")
         if args.run_ours:
@@ -788,13 +790,45 @@ if __name__ == '__main__':
         if args.run_ablations:
             for a,b,c in ablations:
                 config.MLP_SURFACE_FEATURES, config.MLP_ANGULAR_FEATURES, config.ANGULAR_FEATURES_SH_ORDER = (a,b,c)
-                config.dest_path = sequence_path + f"/ours_{a},{b},{c}"
+                config.specialize(calib_file=calib_file, 
+                            dest_path=sequence_path + "/ours_{a},{b},{c}", 
+                            sequence_file=sequence_file, 
+                            backgrounds_dir=backgrounds_dir,
+                            schedule_file="schedule.json")
                 config.write(sequence_path + f"/sceneconfig_{a},{b},{c}.txt")
                 start = time.time()
                 proc = subprocess.run([f"{build_folder}/Headless", config.write_path, str(0), str(0)], cwd = script_path + "/../") 
                 elapsed = (time.time() - start)
                 print("Total elpased time:", elapsed)
                 np.savetxt(config.dest_path + "/time.txt", np.array([elapsed]))
+
+
+        if args.run_additional_ablations:
+            config.MLP_SURFACE_FEATURES, config.MLP_ANGULAR_FEATURES, config.ANGULAR_FEATURES_SH_ORDER = (MLP_SURFACE_FEATURES, MLP_ANGULAR_FEATURES, ANGULAR_FEATURES_SH_ORDER)
+            
+            config.specialize(calib_file=calib_file, 
+                            dest_path=sequence_path + "/ours_no_probes_smoothing", 
+                            sequence_file=sequence_file, 
+                            backgrounds_dir=backgrounds_dir,
+                            schedule_file="schedule_no_probes_smoothing.json")
+            config.write(sequence_path + f"/sceneconfig_no_probes_smoothing.txt")
+
+            s = copy.deepcopy(schedule)
+            for i in range(NUM_LODS):
+                s.schedules[i]["AngularFeaturesSpatialSmoothness"] = 0
+            s.write(sequence_path + "/schedule_no_probes_smoothing.json")
+            proc = subprocess.run([f"{build_folder}/Headless", config.write_path, str(0), str(0)], cwd = script_path + "/../") 
+
+            config.specialize(calib_file=calib_file, 
+                dest_path=sequence_path + "/ours_no_fresnel", 
+                sequence_file=sequence_file, 
+                backgrounds_dir=backgrounds_dir,
+                schedule_file="schedule.json")
+            config.IgnoreFresnelTerm = True
+            config.write(sequence_path + f"/sceneconfig_no_fresnel.txt")
+            config.IgnoreFresnelTerm = False
+            proc = subprocess.run([f"{build_folder}/Headless", config.write_path, str(0), str(0)], cwd = script_path + "/../") 
+
 
 
         if args.run_neus2:
@@ -1011,6 +1045,10 @@ if __name__ == '__main__':
             s2 = f"ours_{a},{b},{c}"
             allMethods[s] = Method(s, "{}/"+s2+"/LOD0/", "mesh_0.ply", "renders/", np.eye(4), True, True)
 
+    if args.eval_ours_additional_ablations:
+        allMethods["OursNoProbesSmoothing"] = Method("OursNoProbesSmoothing", "{}/ours_no_probes_smoothing/LOD0/", "mesh_0.ply", "renders/", np.eye(4), True, True)
+        allMethods["OursNoFresnel"] = Method("OursNoFresnel", "{}/ours_no_fresnel/LOD0/", "mesh_0.ply", "renders/", np.eye(4), True, True)
+
 
     if args.eval_voxurf:
         # Copy the files written by voxurf in a more convenient folder
@@ -1103,6 +1141,13 @@ if __name__ == '__main__':
             eval_subset.append(allMethods[f"Ours_{a},{b},{c}"])
             eval_subset_ablations.append(allMethods[f"Ours_{a},{b},{c}"])
         eval_subset_ablations.append(allMethods["Ours"])
+
+    if args.eval_ours_additional_ablations:
+        eval_subset.append(allMethods["OursNoProbesSmoothing"])
+        eval_subset.append(allMethods["OursNoFresnel"])
+        eval_subset_ablations.append(allMethods["OursNoProbesSmoothing"])
+        eval_subset_ablations.append(allMethods["OursNoFresnel"])
+
 
     # Sublist of methods, for the ablations
     # eval_subset_ablations = [allMethods[x] for x,y in 

@@ -1561,7 +1561,7 @@ __host__ __device__ int divUp(int a, int d){
     return (a + d - 1) / d;
 }
 
-__global__ void kernel_mlp_update(const Cuda_PerBatchInputData perBatchData){
+__global__ void kernel_mlp_update(const Cuda_PerBatchInputData perBatchData, const bool ignore_fresnel_term){
     int id = int(threadIdx.x + blockIdx.x * blockDim.x);
     MLP_Cuda_Data* __restrict__ mlp = ((MLP_Cuda_Data*)perBatchData.mlp);
 
@@ -1604,6 +1604,10 @@ __global__ void kernel_mlp_update(const Cuda_PerBatchInputData perBatchData){
         update_mlp_coeff(perBatchData, value, grad, adam1, adam2);
 
         value = value * rsqrt(warpReduce(value * value, WARP_MASK));
+
+        if(ignore_fresnel_term && col >= 26 && col < 31){
+            value = adam1 = adam2 = 0.0f;
+        }
 
         mlp->A[row][col] = value;
         mlp->A16f[row][col] = __float2half(value);
@@ -1875,7 +1879,7 @@ void MLP_Cuda::call_backward_pass(const int SMs, bool frustum_culling){
 
 }
 
-void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool firstLOD) {
+void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool firstLOD, const bool ignore_fresnel_term) {
 
     const int S = 64;
     const int threads_A = divUp(WEIGHTS_LAYER_A, S) * S;
@@ -1887,7 +1891,7 @@ void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool first
 
     auto& t = timers[CUDA_SHADING_OPS_UPDATE].push_back();
     t.start();
-    kernel_mlp_update<<<blocks, threads>>>(cudaUniforms.perBatchData);
+    kernel_mlp_update<<<blocks, threads>>>(cudaUniforms.perBatchData, ignore_fresnel_term);
 
     colorCorrection.call_update(cam_indices, firstLOD);
     t.stop();

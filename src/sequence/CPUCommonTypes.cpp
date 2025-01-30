@@ -546,7 +546,7 @@ CameraInfo::CameraInfo(int id, std::string path,
 {
 }
 
-void MLPCPU::init(int nbCams, int MLP_SURFACE_FEATURES, int MLP_ANGULAR_FEATURES, bool perCamLatentCode) {
+void MLPCPU::init(int nbCams, int MLP_SURFACE_FEATURES, int MLP_ANGULAR_FEATURES, bool perCamLatentCode, bool disable_fresnel_term) {
 
     const uint64_t seed = 123456; // std::random_device{}();
 	std::mt19937 e(seed);
@@ -559,7 +559,8 @@ void MLPCPU::init(int nbCams, int MLP_SURFACE_FEATURES, int MLP_ANGULAR_FEATURES
 
     for(int r=0; r<NEURONS; r++){
         for(int c=0; c<MLP_Input_size; c++){
-            const bool unused = (c >= MLP_SURFACE_FEATURES && c < 12) || (c >= 12+MLP_ANGULAR_FEATURES && c < 24) || (c==25 || c==24) || (c == 31 && perCamLatentCode);
+            bool unused = (c >= MLP_SURFACE_FEATURES && c < 12) || (c >= 12+MLP_ANGULAR_FEATURES && c < 24) || (c==25 || c==24) || (c == 31 && perCamLatentCode);
+            unused = unused || (disable_fresnel_term && c >= 26 && c < 31);
             mlp.A16f[r][c] = float16_t(mlp.A[r][c] = unused ? 0.0f : (float)dist(e)).f;
         }
     }

@@ -394,6 +394,9 @@ bool& DataManager::getOptimizePerChannelColorCorrection(){
 bool& DataManager::getOptimizeWithinLightSpots(){
     return params.getBool("DifferentialRendering#OptimizeWithinLightSpots");
 }
+bool& DataManager::getIgnoreFresnelTerm() {
+    return params.getBool("DifferentialRendering#IgnoreFresnelTerm");
+}
 
 void DataManager::prepare_gaussian_weights(float *array) {
     const float sigma = getGaussianKernelSigma();

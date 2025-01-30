@@ -924,7 +924,8 @@ void ReconstructionVolume::reserveVoxels(SparseGrid& sparseGrid, PrepareCudaData
 	sparseGridData.mlp.init(dataManager.getNbCameras(),
                             dataManager.getMLP_Surface_Features(),
                             dataManager.getMLP_Angular_Features(),
-                            dataManager.getOptimizePerCamLatentCode());
+                            dataManager.getOptimizePerCamLatentCode(),
+                            dataManager.getIgnoreFresnelTerm());
 
     if(dataManager.useEnvmap()){
 

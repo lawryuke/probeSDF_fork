@@ -38,6 +38,10 @@ public:
 	void updateGUI(RenderingBase::Camera& camera);
 	void render(RenderingBase::Camera& camera);
 
+    void setSelectedTimeStamp(int timestamp){
+        selectedTimeStamp = timestamp;
+    }
+
 private:
 	void addCustomReplacements(std::unordered_map<std::string, std::string>& m);
 	RenderingBase::Parameters params = RenderingBase::Parameters("VolumetricRenderer");

@@ -422,6 +422,7 @@ void VolumetricRendererWindow::mainloop(int argc, char* argv[]) {
             }else{
                 int time_stamp = std::atoi(m[1].str().c_str());
                 volRenderer.load(params.getString("VolumetricFile"), params.getString("ScheduleFile"), time_stamp);
+                volRenderer.setSelectedTimeStamp(time_stamp);
             }
 		}
 

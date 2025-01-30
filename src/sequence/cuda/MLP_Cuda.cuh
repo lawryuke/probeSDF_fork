@@ -37,7 +37,7 @@ public:
 
     void call_forward_pass(const int SMs, bool training, bool normal_shading, bool frustum_culling, int mode=0, int selected_feature_band=0, bool fresnel_term=true, bool disable_surface_features=false);
     void call_backward_pass(const int SMs, bool frustum_culling);
-    void call_update(const std::vector<int>& cam_indices, const bool firstLOD);
+    void call_update(const std::vector<int>& cam_indices, const bool firstLOD, const bool ignore_fresnel_term);
     void call_clear_grads(const bool resetAdam, const std::vector<int>& cam_indices);
     void call_extract_vertex_colors(const int SMs, void* vertices, int num_vertices, const float* transform);
     void call_color_mapping(const int SMs, const bool training);

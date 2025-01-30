@@ -135,7 +135,8 @@ class SceneConfig:
                  ExportVolumetricData=True,
                  ExportRenders=False,
                  FrustumsLength=0.75,
-                 BackgroundColor=(0,0,0,1)
+                 BackgroundColor=(0,0,0,1),
+                 IgnoreFresnelTerm=False
                  ):
         """
 
@@ -302,6 +303,7 @@ class SceneConfig:
             ExportRenders (bool, optional): Images of the scene will be rendered and exported from the viewpoint of the test cameras. All levels of detail will be exported. Defaults to False.
             FrustumsLength (float, optional): Length of the rendered frustums (only used for visualization).
             BackgroundColor (List[float]): If no background images are available, the background color will be taken to be this value.
+            IgnoreFresnelTerm (bool, optional): Disable the Fresnel term (the embedding of the angle of incidence given to the neural network)
         """
         
         self.num_lods = num_lods
@@ -339,6 +341,7 @@ class SceneConfig:
         self.ExportRenders = ExportRenders
         self.FrustumsLength = FrustumsLength
         self.BackgroundColor = BackgroundColor
+        self.IgnoreFresnelTerm = IgnoreFresnelTerm
         self.scaleMat = np.eye(4)
 
     def specialize(self, calib_file, dest_path, sequence_file, backgrounds_dir, schedule_file):
@@ -412,8 +415,9 @@ class SceneConfig:
 
         f.write(f"DifferentialRendering#OptimizeColorCorrection bool {int(self.OptimizeColorCorrection)}\n")
         f.write(f"DifferentialRendering#OptimizePerCamLatentCode bool {int(self.OptimizePerCamLatentCode)}\n")
-        
         f.write(f"DifferentialRendering#OptimizeWithinLightSpots bool {int(self.OptimizeWithinLightSpots)}\n")
+        f.write(f"DifferentialRendering#IgnoreFresnelTerm bool {int(self.IgnoreFresnelTerm)}\n")
+        
 
         f.write(f"Envmap#OptimizeEnvmap bool {int(self.EnvmapOptimizeEnvmap)}\n")
         f.write(f"Envmap#DepthVoxels int {self.EnvmapDepthVoxels}\n")

@@ -1034,7 +1034,7 @@ void DifferentialRendering::rayForwardBackward(){
     }
 
     // optimizer step on MLP & color correction
-    mlp_cuda.call_update(batch.cameras, firstLOD);
+    mlp_cuda.call_update(batch.cameras, firstLOD, dataManager.getIgnoreFresnelTerm());
 
     if(dataManager.useEnvmap()){
         envmap_cuda.update();

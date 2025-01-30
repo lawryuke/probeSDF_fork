@@ -612,6 +612,11 @@ void Window::mainloop(int argc, char* argv[]) {
                 ImGui::Separator();
             }
 
+
+            ImGui::Checkbox("Ablate Fresnel term", &params.getBool("DifferentialRendering#IgnoreFresnelTerm"));
+            HelpMarker("Disable the Fresnel term "
+                       "(the embedding of the angle of incidence given to the neural network)");
+
             ImGui::Checkbox("Color Correction", &params.getBool("DifferentialRendering#OptimizeColorCorrection"));
             HelpMarker("Train per camera and per channel color correction curves. "
                        "This is necessary since the pictures tend to be taken with different exposure levels, "
