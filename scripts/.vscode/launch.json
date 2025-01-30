@@ -93,11 +93,11 @@
                 // "-run_ours",
 
                 // "-eval_psnr",
-                // "-eval_ours",
-                // "-eval_voxurf",
-                // "-eval_neus2",
+                "-eval_ours",
+                "-eval_voxurf",
+                "-eval_neus2",
 
-                // "-gen_tables",
+                "-gen_tables",
             ],
             "subProcess": false,
             "guiEventLoop" : "none"
