@@ -17,6 +17,7 @@
 #include <thread>
 #include <assert.h>
 #include <cstdint>
+#include <deque>
 
 #include "rendering_base/Parameters.h"
 #include "rendering_base/ModelLoader.h"
