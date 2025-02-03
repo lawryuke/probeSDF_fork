@@ -69,7 +69,7 @@ Assuming an appropriate version of Visual Studio and cuda is installed (tested w
 > cd ProbeSDF/
 
 - Run the install script to download and install the required libraries:
-> \$install_dir = (Join-Path \$pwd "/libs\_install")
+> \$install_dir = (Join-Path \$pwd "/libs\_install")  
 > ./install_script_win.ps1
 
 - Compile the main program:
