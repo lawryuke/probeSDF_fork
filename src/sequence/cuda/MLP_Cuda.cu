@@ -1480,6 +1480,8 @@ __global__ void kernel_mlp_backward(const Cuda_PerBatchInputData perBatchData, c
         dA32f[i] = dB32f[i] = 0.0f;
     }
 
+    __syncthreads();
+
     // reduce the registers grads to shared mem
     wmma_atomic_add<wmma::mem_row_major>(dA32f + 0, dA16f[0], 32);
     wmma_atomic_add<wmma::mem_row_major>(dA32f + 16, dA16f[1], 32);
