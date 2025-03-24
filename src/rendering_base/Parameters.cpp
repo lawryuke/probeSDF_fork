@@ -338,6 +338,9 @@ void Parameters::loadSubset(std::string path,
 	}
 	std::cout << "Reading " <<path << std::endl;
 
+    // default to false for backward compatibility
+    this->getBool("Window#TrainBackgroundShadowMaps") = false;
+
 	std::string str;
 	std::stringstream ss;
 

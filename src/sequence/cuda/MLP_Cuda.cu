@@ -1881,7 +1881,7 @@ void MLP_Cuda::call_backward_pass(const int SMs, bool frustum_culling){
 
 }
 
-void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool firstLOD, const bool ignore_fresnel_term) {
+void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool firstLOD, const bool ignore_fresnel_term, const std::vector<Color_Correction::BackgroundShadowMapStruct>& bg_structs) {
 
     const int S = 64;
     const int threads_A = divUp(WEIGHTS_LAYER_A, S) * S;
@@ -1895,11 +1895,15 @@ void MLP_Cuda::call_update(const std::vector<int>& cam_indices, const bool first
     t.start();
     kernel_mlp_update<<<blocks, threads>>>(cudaUniforms.perBatchData, ignore_fresnel_term);
 
-    colorCorrection.call_update(cam_indices, firstLOD);
+    colorCorrection.call_update(cam_indices, firstLOD, bg_structs);
     t.stop();
 }
 
-void MLP_Cuda::call_clear_grads(const bool resetAdam, const std::vector<int>& cam_indices) {
+void MLP_Cuda::call_upscale_bg_shadowmap(Color_Correction::BackgroundShadowMapStruct bg_struct0, Color_Correction::BackgroundShadowMapStruct bg_struct1){
+    colorCorrection.call_upscale_bg_shadowmap(bg_struct0, bg_struct1);
+}
+
+void MLP_Cuda::call_clear_grads(const bool resetAdam, const std::vector<int>& cam_indices, const std::vector<Color_Correction::BackgroundShadowMapStruct>& bg_structs) {
 
     const int S = 64;
     const int threads_A = divUp(WEIGHTS_LAYER_A, S) * S;
@@ -1912,7 +1916,7 @@ void MLP_Cuda::call_clear_grads(const bool resetAdam, const std::vector<int>& ca
     auto& t = timers[CUDA_SHADING_OPS_CLEAR].push_back();
     t.start();
     kernel_mlp_clear_grads<<<blocks, threads>>>(cudaUniforms.perBatchData, resetAdam);
-    colorCorrection.call_clear_grads(resetAdam, cam_indices);
+    colorCorrection.call_clear_grads(resetAdam, cam_indices, bg_structs);
     t.stop();
 
 }

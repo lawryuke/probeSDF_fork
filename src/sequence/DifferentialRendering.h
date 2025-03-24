@@ -159,11 +159,14 @@ public:
     void initEnvmapLerpMasks();
 
 	void readOptimizationMetrics();
-    void nextImageLevelOfDetail(SparseGrid& grid);
+    void nextImageLevelOfDetail();
     void nextGridLevelOfDetail(SparseGrid& grid);
     void trimGrid(SparseGrid& grid);
     void compactGrid(SparseGrid& grid);
     void nextEnvmapLevelOfDetail();
+
+    void allocateBackgroundShadowMaps(bool init);
+    void deleteBackgroundShadowMaps(ImageLOD& imageLOD);
 
 	void printStats();
 

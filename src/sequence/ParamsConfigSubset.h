@@ -45,6 +45,7 @@ static const std::vector<std::string> params_config_subset = {
         "Window#SequenceFile",
         "Window#ScheduleFile",
         "Window#UseBackgrounds",
+        "Window#TrainBackgroundShadowMaps",
         "Window#BackgroundsDir",
         "Window#BackgroundColor",
 

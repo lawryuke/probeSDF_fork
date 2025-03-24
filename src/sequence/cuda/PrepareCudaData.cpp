@@ -257,6 +257,7 @@ void PrepareCudaData::prepareCamData(const CamBatch& batch, int batch_index, boo
     perCamData.UseBackgrounds = dataManager.useBackgrounds();
     perCamData.use_envmap = useEnvmap;
     perCamData.camIndex = camIndex;
+    perCamData.train_background_shadowmaps = perCamData.UseBackgrounds && dataManager.trainBackgroundShadowMaps();
 
     const auto& imgLod = dataManager.getCurrentImageLOD();
     const CameraInfo& camInfo = imgLod.cameras.at(camIndex);
@@ -275,7 +276,7 @@ void PrepareCudaData::prepareCamData(const CamBatch& batch, int batch_index, boo
         perCamData.tile_descriptor_offset = batch.tile_descriptor_offsets[batch_index];
         perCamData.tile_buffer_offset = batch.tile_buffer_offsets[batch_index];
         perCamData.tileDescriptors2D = (void*)imgLod.tileDescriptors2D.getCudaPtr();
-        perCamData.num_tiles_descriptors = imgLod.tileDescriptors2D.getSize();
+        perCamData.num_tiles_descriptors = (int)imgLod.tileDescriptors2D.getSize();
         perCamData.gtPixels = (void *)imgLod.tiles2D.getCudaPtr();
         perCamData.cinf_transmittance = (void*)imgLod.cinf_transmittance.getCudaPtr();
         perCamData.rendered_color_transmittance = imgLod.rendered_color_transmittance.getCudaPtr();
@@ -292,6 +293,12 @@ void PrepareCudaData::prepareCamData(const CamBatch& batch, int batch_index, boo
             perCamData.envmap_surf_Cinf_Tinf = imgLod.dense_envmap_cinf_transmittance[batch_index]->getCudaSurfObj();
             perCamData.envmap_surf_dLoss_dCinf_Tinf = imgLod.dense_envmap_dLoss_dCinf_transmittance[batch_index]->getCudaSurfObj();
         }
+    }
+
+    if(perCamData.train_background_shadowmaps){
+        perCamData.background_shadowmap = imgLod.cameras[camIndex].background_shadowmap->getCudaSurfObj();
+        perCamData.background_shadowmap_grad = (float*)imgLod.cameras[camIndex].background_shadowmap_grad.getCudaPtr();
+        perCamData.background_shadowmap_adam = imgLod.cameras[camIndex].background_shadowmap_adam->getCudaSurfObj();
     }
 
     perCamData.RemoveDistortion = false;

@@ -136,7 +136,8 @@ class SceneConfig:
                  ExportRenders=False,
                  FrustumsLength=0.75,
                  BackgroundColor=(0,0,0,1),
-                 IgnoreFresnelTerm=False
+                 IgnoreFresnelTerm=False,
+                 TrainBackgroundShadowMaps=False
                  ):
         """
 
@@ -304,6 +305,7 @@ class SceneConfig:
             FrustumsLength (float, optional): Length of the rendered frustums (only used for visualization).
             BackgroundColor (List[float]): If no background images are available, the background color will be taken to be this value.
             IgnoreFresnelTerm (bool, optional): Disable the Fresnel term (the embedding of the angle of incidence given to the neural network)
+            TrainBackgroundShadowMaps (bool, optional): Background image might slightly differ from foreground images due to shadows. This parameter can help account with this by training low-resolution darkening masks applied on top of the backgrounds. .
         """
         
         self.num_lods = num_lods
@@ -342,6 +344,7 @@ class SceneConfig:
         self.FrustumsLength = FrustumsLength
         self.BackgroundColor = BackgroundColor
         self.IgnoreFresnelTerm = IgnoreFresnelTerm
+        self.TrainBackgroundShadowMaps = TrainBackgroundShadowMaps
         self.scaleMat = np.eye(4)
 
     def specialize(self, calib_file, dest_path, sequence_file, backgrounds_dir, schedule_file):
@@ -399,6 +402,7 @@ class SceneConfig:
         f.write(f"Window#ScheduleFile string {self.schedule_file}\n")
 
         f.write(f"Window#UseBackgrounds bool {int(self.UseBackgrounds)}\n")
+        f.write(f"Window#TrainBackgroundShadowMaps bool {int(self.TrainBackgroundShadowMaps)}\n")
         f.write(f"Window#BackgroundsDir string {self.backgrounds_dir}\n")
         f.write(f"Window#BackgroundColor vec4 {self.BackgroundColor[0]} {self.BackgroundColor[1]} {self.BackgroundColor[2]} {self.BackgroundColor[3]}\n")
         

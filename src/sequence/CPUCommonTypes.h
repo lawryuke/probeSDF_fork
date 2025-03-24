@@ -121,6 +121,10 @@ struct CameraInfo{
 	TexturePtr occupancy;
 	RenderingBase::Texture2D* background = nullptr;
 
+    TexturePtr background_shadowmap;
+    BindlessBuffer<float> background_shadowmap_grad;
+    TexturePtr background_shadowmap_adam;
+
 	CameraInfo() = default;
 	~CameraInfo() = default;
 

@@ -610,7 +610,7 @@ bool DifferentialRendering::step(RenderingBase::Camera* camera,
 
             trimGrid(sparseGrid);
             nextGridLevelOfDetail(sparseGrid);
-            nextImageLevelOfDetail(sparseGrid);
+            nextImageLevelOfDetail();
         }else if(!finished){
             compactGrid(sparseGrid); // try to reduce the space used up
             zeroUnusedFeaturesAndVoxels();
@@ -686,11 +686,11 @@ void DifferentialRendering::updateGUI(RenderingBase::Camera &camera,
 		if(ImGui::Button("Next Image & Grid LOD", ImVec2(buttonSize.x*0.33f, buttonSize.y))){
             trimGrid(sparseGrid);
 			nextGridLevelOfDetail(sparseGrid);
-            nextImageLevelOfDetail(sparseGrid);
+            nextImageLevelOfDetail();
         }
 		ImGui::SameLine();
 		if(ImGui::Button("Next Image LOD", ImVec2(buttonSize.x*0.33f, buttonSize.y))){
-			nextImageLevelOfDetail(sparseGrid);
+			nextImageLevelOfDetail();
 		}
 		if(lastImageLOD){
 			ImGui::EndDisabled();
@@ -981,12 +981,25 @@ void DifferentialRendering::rayForwardBackward(){
 
     const auto& imgLod = dataManager.getCurrentImageLOD();
 
+    std::vector<Color_Correction::BackgroundShadowMapStruct> bg_structs;
+    if(dataManager.useBackgrounds() && dataManager.trainBackgroundShadowMaps()){
+        bg_structs.reserve(batch.cameras.size());
+        for(auto camIdx : batch.cameras){
+            auto& camInfo = dataManager.getCurrentImageLOD().cameras[camIdx];
+            bg_structs.emplace_back(camInfo.background_shadowmap->getCudaSurfObj(),
+                                    (float*)camInfo.background_shadowmap_grad.getCudaPtr(),
+                                    camInfo.background_shadowmap_adam->getCudaSurfObj(),
+                                    camInfo.background_shadowmap->getWidth(),
+                                    camInfo.background_shadowmap->getHeight());
+        }
+    }
+
     prepareCudaData.mapResources();
     prepareCudaData.prepareBatchData(dataManager.hyperparameters);
 
     // Clear MLP & color correction grads
-    mlp_cuda.call_clear_grads(false, batch.cameras);
-//    checkCudaErrors(cudaDeviceSynchronize());
+    mlp_cuda.call_clear_grads(false, batch.cameras, bg_structs);
+
     if(dataManager.useEnvmap()){
         envmap_cuda.clearGrads();
     }
@@ -1034,7 +1047,7 @@ void DifferentialRendering::rayForwardBackward(){
     }
 
     // optimizer step on MLP & color correction
-    mlp_cuda.call_update(batch.cameras, firstLOD, dataManager.getIgnoreFresnelTerm());
+    mlp_cuda.call_update(batch.cameras, firstLOD, dataManager.getIgnoreFresnelTerm(), bg_structs);
 
     if(dataManager.useEnvmap()){
         envmap_cuda.update();
@@ -1349,7 +1362,42 @@ bool DifferentialRendering::allocateTexelBuffers(ImageLOD & imageLOD){
 	return true;
 }
 
-void DifferentialRendering::nextImageLevelOfDetail(SparseGrid& octree){
+
+void DifferentialRendering::allocateBackgroundShadowMaps(bool init){
+    auto& imageLOD = dataManager.getCurrentImageLOD();
+    for(CameraInfo& camInfo : imageLOD.cameras){
+        const int w = (camInfo.width+7)/8+1;
+        const int h = (camInfo.height+7)/8+1;
+        camInfo.background_shadowmap = std::make_unique<RenderingBase::Texture2D>(
+                "background_shadowmap", nullptr, w, h,GL_R32F, GL_RED, GL_FLOAT, true, true);
+        camInfo.background_shadowmap_adam = std::make_unique<RenderingBase::Texture2D>(
+                "background_shadowmap_adam", nullptr, w, h,GL_RG32F, GL_RG, GL_FLOAT, true, true);
+
+        if(init){
+            const float one = 1.0f;
+            camInfo.background_shadowmap->clear((void *) &one, GL_FLOAT);
+        }
+
+        camInfo.background_shadowmap->makeBindless();
+        camInfo.background_shadowmap->makeTextureHandleResident(true);
+        camInfo.background_shadowmap->makeImageHandleResident(true, GL_READ_WRITE);
+        camInfo.background_shadowmap_adam->makeBindless();
+        camInfo.background_shadowmap_adam->makeTextureHandleResident(true);
+        camInfo.background_shadowmap_adam->makeImageHandleResident(true, GL_READ_WRITE);
+
+        camInfo.background_shadowmap_grad.storeData(nullptr, w*h, 0, true, true, true);
+    }
+}
+
+void DifferentialRendering::deleteBackgroundShadowMaps(ImageLOD& imageLOD){
+    for(CameraInfo& camInfo : imageLOD.cameras){
+        camInfo.background_shadowmap.reset();
+        camInfo.background_shadowmap_grad.reset();
+        camInfo.background_shadowmap_adam.reset();
+    }
+}
+
+void DifferentialRendering::nextImageLevelOfDetail(){
 	if(dataManager.sparseGridData.getAllocatedVoxelBlocks() == 0){
 		return;
 	}
@@ -1385,6 +1433,22 @@ void DifferentialRendering::nextImageLevelOfDetail(SparseGrid& octree){
 	for(CameraInfo& camInfo : previousLOD.cameras){
 		camInfo.occupancy.reset();
 	}
+
+    if(dataManager.useBackgrounds() && dataManager.trainBackgroundShadowMaps()){
+        allocateBackgroundShadowMaps(false);
+        prepareCudaData.mapResources();
+        for(int camIdx = 0; camIdx < previousLOD.getNBCameras(); camIdx++){
+            auto& sm0 = previousLOD.cameras[camIdx].background_shadowmap;
+            auto& sm1 = imageLOD.cameras[camIdx].background_shadowmap;
+            auto s0 = Color_Correction::BackgroundShadowMapStruct{
+                    sm0->getCudaSurfObj(), nullptr, 0, sm0->getWidth(), sm0->getHeight()};
+            auto s1 = Color_Correction::BackgroundShadowMapStruct{
+                    sm1->getCudaSurfObj(), nullptr, 0, sm1->getWidth(), sm1->getHeight()};
+            mlp_cuda.call_upscale_bg_shadowmap(s0, s1);
+        }
+        prepareCudaData.unmapResources();
+        deleteBackgroundShadowMaps(previousLOD);
+    }
 
     per_cam_rmse = std::vector<float>(dataManager.getNbCameras());
     per_cam_psnr = std::vector<float>(dataManager.getNbCameras());
@@ -1581,7 +1645,7 @@ void DifferentialRendering::nextGridLevelOfDetail(SparseGrid& grid){
     prepareCudaData.mapResources();
     prepareCudaData.prepareBatchData(dataManager.hyperparameters);
 
-    mlp_cuda.call_clear_grads(true,ivec);
+    mlp_cuda.call_clear_grads(true,ivec, {});
     prepareCudaData.unmapResources();
 }
 

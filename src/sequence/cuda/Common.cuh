@@ -462,6 +462,9 @@ __device__ inline void write_float2_to_surface(cudaSurfaceObject_t surf, int2 co
     surf2Dwrite<float2>(value, surf, coords.x * sizeof(float2), coords.y);
 }
 
+__device__ inline void write_float_to_surface(cudaSurfaceObject_t surf, int2 coords, float value) {
+    surf2Dwrite<float>(value, surf, coords.x * sizeof(float), coords.y);
+}
 
 __device__ inline uint read_uint_from_surface(cudaSurfaceObject_t surf, uint3 coords) {
     return surf3Dread<uint>(surf, coords.x * sizeof(int), coords.y, coords.z);
@@ -502,6 +505,9 @@ __device__ inline __half read_half_from_surface(cudaSurfaceObject_t  surf, int3 
 }
 __device__ inline float4 read_float4_from_surface(cudaSurfaceObject_t surf, int2 coords) {
     return surf2Dread<float4>(surf, coords.x * sizeof(float4), coords.y);
+}
+__device__ inline float read_float_from_surface(cudaSurfaceObject_t surf, int2 coords) {
+    return surf2Dread<float>(surf, coords.x * sizeof(float), coords.y);
 }
 __device__ inline float read_float_from_surface(cudaSurfaceObject_t surf, int x, int y, int z) {
     return surf3Dread<float>(surf, x * sizeof(float), y, z);

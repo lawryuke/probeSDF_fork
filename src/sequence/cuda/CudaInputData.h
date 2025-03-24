@@ -309,6 +309,11 @@ struct Cuda_PerCamInputData{
     cudaSurfaceObject_t envmap_surf_Cinf_Tinf;
     cudaSurfaceObject_t envmap_surf_dLoss_dCinf_Tinf;
 
+    bool train_background_shadowmaps;
+    cudaSurfaceObject_t background_shadowmap;
+    float* __restrict__ background_shadowmap_grad;
+    cudaSurfaceObject_t background_shadowmap_adam;
+
     bool RemoveDistortion;
     float4 K;
     float4 distortion1;

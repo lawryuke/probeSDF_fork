@@ -644,6 +644,10 @@ void Window::mainloop(int argc, char* argv[]) {
                        "with a greater accuracy than what can typically be achieved with binary masks."
                        "Background images can similarly be obtained with a turntable and a single, fixed camera.");
 
+            ImGui::Checkbox("Train Background Shadow Maps", &params.getBool("TrainBackgroundShadowMaps"));
+            HelpMarker("Background and foreground images may slightly differ due to shadows. "
+                       "This option enables to train where the shadows are as low resolution 2D maps. ");
+
             ImGui::Checkbox("Use Masks", &params.getBool("UseMasks"));
             HelpMarker("Use masks to explicitly remove unwanted parts of the images when background images are not available."
                        "Masks can be created manually (although it's particularly tedious) or by using an automatic segmentation tool to isolate the object of interest (not very accurate)."

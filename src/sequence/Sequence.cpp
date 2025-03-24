@@ -60,7 +60,9 @@ enum ImageDisplayModes {
     Envmap_AverageDepth,
     Envmap_DepthVariance,
     Envmap_NormalMap,
-    Geometry
+    Geometry,
+    Background_ShadowMap,
+    Background_ShadowMap_Grads,
 };
 
 
@@ -110,7 +112,8 @@ Sequence::Sequence(SequenceInfo sequenceInfo, SharedContext& sharedContext) :
 			"RemoveDistortion",
 			"doNotUseOriginalImage", "mousePos",
 			"tile_descriptor_offset", "tile_buffer_offset",
-            "SparseMode", "handle_I0", "handle_I1", "handle_I2", "handle_I3", "handle_I4", "handle_I5"
+            "SparseMode", "handle_I0", "handle_I1", "handle_I2", "handle_I3", "handle_I4", "handle_I5",
+            "handle_bg_shadowmap"
 			});
 
     gt_mesh_shader.init_uniforms({"PROJECTION_TYPE", "projection", "view", "transform", "mousePos",
@@ -288,6 +291,10 @@ void Sequence::prepareVolume(){
             dataManager.envmapData->readSparseGridInfo();
         }
 		reconstructionVolume.extractMesh();
+
+        if(dataManager.useBackgrounds() && dataManager.trainBackgroundShadowMaps()){
+            differentialRendering.allocateBackgroundShadowMaps(true);
+        }
 	}
 	differentialRendering.setFinished(false);
 
@@ -429,6 +436,8 @@ void Sequence::updateUI(RenderingBase::Camera &camera) {
             "Envmap_DepthVariance",
             "Envmap_NormalMap",
 			"Geometry",
+            "Background Shadowmap",
+            "Background Shadowmap Grads",
 		};
 	const int L = sizeof(modes)/sizeof(modes[0]);
 	ImGui::Combo("Display Mode", &params.getInt("ImageDisplayMode"), modes, L, L);
@@ -1344,11 +1353,11 @@ void Sequence::drawImages(const std::vector<glm::mat4> &transforms,
     quadShader.loadInt("SparseMode", SparseMode);
 
 	const auto &render = [&](int i, const glm::mat4 &transform) {
-
+        auto& camInfo = dataManager.imageLODs.at(selectedLOD).cameras.at(i);
 		bool show = false;
 		switch (mode) {
 		case ImageDisplayModes::ORIGINAL_IMAGE:
-			if (dataManager.imageLODs.at(selectedLOD).cameras.at(i).texture)
+			if (camInfo.texture)
 				show = true;
 			break;
 		case ImageDisplayModes::BACKGROUND:
@@ -1356,7 +1365,7 @@ void Sequence::drawImages(const std::vector<glm::mat4> &transforms,
 				show = true;
 			break;
 		case ImageDisplayModes::SEGMENTED_IMAGE:
-			if (dataManager.imageLODs.at(selectedLOD).cameras.at(i).occupancy)
+			if (camInfo.occupancy)
 				show = true;
 			break;
 		case ImageDisplayModes::DONT_CARE_MASK_EDITION:
@@ -1402,6 +1411,18 @@ void Sequence::drawImages(const std::vector<glm::mat4> &transforms,
 			break;
 		case ImageDisplayModes::Geometry:
 			break;
+        case ImageDisplayModes::Background_ShadowMap:
+            if (camInfo.background_shadowmap){
+                quadShader.loadHandle("handle_bg_shadowmap", camInfo.background_shadowmap->getImageHandle());
+                show = true;
+            }
+            break;
+        case ImageDisplayModes::Background_ShadowMap_Grads:
+            if (camInfo.background_shadowmap_grad.getGPUptr() != 0){
+                quadShader.loadHandle("handle_bg_shadowmap", camInfo.background_shadowmap_grad.getGPUptr());
+                show = true;
+            }
+            break;
 		default:
 			break;
 		}

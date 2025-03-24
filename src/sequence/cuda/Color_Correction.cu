@@ -125,6 +125,52 @@ __device__ inline float3 square(float3 f){
     return f*f;
 }
 
+__global__ void upscaleBackgroundShadowMaps(Color_Correction::BackgroundShadowMapStruct bg_struct0, Color_Correction::BackgroundShadowMapStruct bg_struct1){
+
+    const int2 pix = make_int2(threadIdx.x, threadIdx.y) + make_int2(blockIdx.x, blockIdx.y) * 8;
+    if(pix.x >= bg_struct1.width || pix.y >= bg_struct1.height){
+        return;
+    }
+
+    const int u = min(pix.x / 2, bg_struct0.width-1);
+    const int v = min(pix.y / 2, bg_struct0.height-1);
+
+    const float value = read_float_from_surface(bg_struct0.shadowmap, make_int2(u,v));
+    write_float_to_surface(bg_struct1.shadowmap, pix, value);
+
+}
+
+__global__ void updateBackgroundShadowMaps(Color_Correction::BackgroundShadowMapStruct bg_struct) {
+
+    const int2 pix = make_int2(threadIdx.x, threadIdx.y) + make_int2(blockIdx.x, blockIdx.y) * 8;
+    if(pix.x >= bg_struct.width || pix.y >= bg_struct.height){
+        return;
+    }
+
+    float v = read_float_from_surface(bg_struct.shadowmap, pix);
+    float g = bg_struct.shadowmap_grad[wind2D(pix, bg_struct.width)];
+    float2 adam12 = read_float2_from_surface(bg_struct.shadowmap_adam, pix);
+
+    float adam1 = lerp(g, adam12.x, perBatchData.MLPbeta.x);
+    float adam2 = sqrtf(lerp(g * g, adam12.y * adam12.y, perBatchData.MLPbeta.y));
+    const float dv = perBatchData.MLPLearningRate * perBatchData.MLPBiasCorrections.x * adam1 /
+                     sqrtf(perBatchData.MLPBiasCorrections.y * adam2 * adam2 + 1.0E-7f);
+    const float clip = 0.005f;
+    v = v - clamp(dv, -clip, +clip);
+    v = clamp(v, 0.25f, +1.0f);
+
+    write_float2_to_surface(bg_struct.shadowmap_adam, pix, make_float2(adam1, adam2));
+     write_float_to_surface(bg_struct.shadowmap, pix, v);
+}
+
+
+__global__ void clearBackgroundShadowMapsGrads(Color_Correction::BackgroundShadowMapStruct bg_struct) {
+    const int2 pix = make_int2(threadIdx.x, threadIdx.y) + make_int2(blockIdx.x, blockIdx.y) * 8;
+    if(pix.x >= bg_struct.width || pix.y >= bg_struct.height){
+        return;
+    }
+    bg_struct.shadowmap_grad[wind2D(pix, bg_struct.width)] = 0;
+}
 
 __global__ void __launch_bounds__(CURVE_POINTS) update(
         const CamIndicesArray array, const bool firstLOD) {
@@ -296,7 +342,9 @@ __device__ inline float4 computeDerivative(float4& pred,
                                            const float4 gt,
                                            const float4 bg,
                                            const bool valid,
-                                           float& loss_color_diff) {
+                                           float& loss_color_diff,
+                                           const float bg_shadow,
+                                           float& bg_shadow_grad) {
 
     bool outside_mask = false;
     bool far_outside_mask = false;
@@ -313,7 +361,7 @@ __device__ inline float4 computeDerivative(float4& pred,
 
     const float transmittance = pred.w;
     float3 Lo = make_float3(pred);
-    Lo += transmittance * background_color;
+    Lo += transmittance * background_color * bg_shadow;
 
     pred = make_float4(Lo, transmittance);
 
@@ -336,6 +384,8 @@ __device__ inline float4 computeDerivative(float4& pred,
         dLoss_dLo = make_float3(0.0f);
         dLoss_dTransmittance = 0.0f;
     }
+
+    bg_shadow_grad = dot(dLoss_dLo, background_color) * transmittance;
 
     loss_color_diff = dot(Lo - real_color, Lo - real_color) / 3.0f; // l2 loss
 
@@ -556,12 +606,24 @@ __global__ void __launch_bounds__(1024) forward_backward_color_correct_pass() {
             }
         }
 
+        float bg_shadow = 1.0f;
         if (perCamData.UseBackgrounds && !outside_image) {
             if (perCamData.half_prec) {
                 bg = read_half4_from_surface(perCamData.surf_bgPixels, pix);
             } else {
                 const uchar4 ret = read_uchar4_from_surface(perCamData.surf_bgPixels, pix);
                 bg = Half4(ret.x / 255.0f, ret.y / 255.0f, ret.z / 255.0f, ret.w / 255.0f);
+            }
+
+            if(perCamData.train_background_shadowmaps){
+                // Darken the background to account for shadows present in the foreground image
+                const float x = (float(local_uv.x) + 0.5f) / 8.0f;
+                const float y = (float(local_uv.y) + 0.5f) / 8.0f;
+                bg_shadow = 0.0f;
+                bg_shadow += (1.0f-x) * (1.0f-y) * read_float_from_surface(perCamData.background_shadowmap, center_tile_uv + make_int2(0,0));
+                bg_shadow +=        x * (1.0f-y) * read_float_from_surface(perCamData.background_shadowmap, center_tile_uv + make_int2(1,0));
+                bg_shadow += (1.0f-x) *        y * read_float_from_surface(perCamData.background_shadowmap, center_tile_uv + make_int2(0,1));
+                bg_shadow +=        x *        y * read_float_from_surface(perCamData.background_shadowmap, center_tile_uv + make_int2(1,1));
             }
         }
 
@@ -577,11 +639,13 @@ __global__ void __launch_bounds__(1024) forward_backward_color_correct_pass() {
 
         float4 final_color = perCamData.applyColorCorrection ? apply_curve(pred, curve) : pred;
         float loss_color_diff;
-        float4 g = computeDerivative(final_color, gt.to_float4(), bg.to_float4(), valid, loss_color_diff);
+        float bg_shadow_grad = 0.0f;
+        float4 g = computeDerivative(final_color, gt.to_float4(), bg.to_float4(), valid, loss_color_diff, bg_shadow, bg_shadow_grad);
         if(!valid){
             final_color = make_float4(0.0f);
             g = make_float4(0.0f);
             loss_color_diff = 0.0f;
+            bg_shadow_grad = 0.0f;
         }
         g = perCamData.applyColorCorrection ? apply_d_curve(pred, g, curve, curve_grads) : g;
 
@@ -605,7 +669,7 @@ __global__ void __launch_bounds__(1024) forward_backward_color_correct_pass() {
             g.w = dot(g, envmap_Cinf_Tinf.to_float4());
         }
 
-        // Step 6: Write the final color and the gradient
+        // Step 6: Write the final color and the gradients
         {
             // write predicted color
             if (perCamData.SparseMode) {
@@ -622,6 +686,28 @@ __global__ void __launch_bounds__(1024) forward_backward_color_correct_pass() {
                         write_half4_to_surface(perCamData.envmap_surf_dLoss_dCinf_Tinf, pixelCoords, Half4(envmap_g));
                     }
                 }
+            }
+
+            if(perCamData.UseBackgrounds && perCamData.train_background_shadowmaps){
+                const float x = (float(local_uv.x) + 0.5f) / 8.0f;
+                const float y = (float(local_uv.y) + 0.5f) / 8.0f;
+                const int W = (perCamData.imageSizeAtLOD.x+7)/8+1;
+                const auto get_offset = [&](int2 offset){
+                    return perCamData.background_shadowmap_grad + wind2D(center_tile_uv + offset, W);
+                };
+                const auto reduceFloat = [&](float* __restrict__ ptr, float v){
+                    v = warpReduce(v, -1);
+                    if(index % 32 == 0){
+                        atomicAdd(ptr, v);
+                    }
+                };
+
+                reduceFloat(get_offset(make_int2(0,0)), (1.0f-x) * (1.0f-y) * bg_shadow_grad);
+                reduceFloat(get_offset(make_int2(1,0)),        x * (1.0f-y) * bg_shadow_grad);
+                reduceFloat(get_offset(make_int2(0,1)), (1.0f-x) *        y * bg_shadow_grad);
+                reduceFloat(get_offset(make_int2(1,1)),        x *        y * bg_shadow_grad);
+
+//                write_float_from_surface(perCamData.background_shadowmap, center_tile_uv);
             }
         }
     }
@@ -644,7 +730,7 @@ __global__ void __launch_bounds__(1024) forward_backward_color_correct_pass() {
 
 }
 
-void Color_Correction::call_update(const std::vector<int>& cam_indices, const bool firstLOD) {
+void Color_Correction::call_update(const std::vector<int>& cam_indices, const bool firstLOD, const std::vector<BackgroundShadowMapStruct>& bg_structs) {
 
     const dim3 grid = dim3(cam_indices.size(), 1, 1);
     const dim3 block = dim3(CURVE_POINTS, 1, 1);
@@ -662,9 +748,18 @@ void Color_Correction::call_update(const std::vector<int>& cam_indices, const bo
     checkCudaErrors(cudaMemcpyToSymbolAsync(perCamData, &cudaUniforms.perCamData, sizeof(Cuda_PerCamInputData)));
     update<<<grid, block>>>(array, false);
 
+    for(auto& bg_struct : bg_structs){
+        const int2 blocks = make_int2((bg_struct.width + 7) / 8, (bg_struct.height + 7) / 8);
+        updateBackgroundShadowMaps<<<dim3(blocks.x,blocks.y), dim3(8,8)>>>(bg_struct);
+    }
 }
 
-void Color_Correction::call_clear_grads(const bool resetAdam, const std::vector<int> &cam_indices) {
+void Color_Correction::call_upscale_bg_shadowmap(BackgroundShadowMapStruct bg_struct0, BackgroundShadowMapStruct bg_struct1){
+    const dim3 blocks = dim3((bg_struct1.width + 7) / 8, (bg_struct1.height + 7) / 8);
+    upscaleBackgroundShadowMaps<<<blocks, dim3(8,8)>>>(bg_struct0, bg_struct1);
+}
+
+void Color_Correction::call_clear_grads(const bool resetAdam, const std::vector<int> &cam_indices, const std::vector<BackgroundShadowMapStruct>& bg_structs) {
     const dim3 grid = dim3(cam_indices.size(), 1, 1);
     const dim3 block = dim3(CURVE_POINTS, 1, 1);
 
@@ -680,6 +775,11 @@ void Color_Correction::call_clear_grads(const bool resetAdam, const std::vector<
     checkCudaErrors(cudaMemcpyToSymbolAsync(perBatchData, &cudaUniforms.perBatchData, sizeof(Cuda_PerBatchInputData)));
     checkCudaErrors(cudaMemcpyToSymbolAsync(perCamData, &cudaUniforms.perCamData, sizeof(Cuda_PerCamInputData)));
     clearGrads<<<grid, block>>>(resetAdam, array);
+
+    for(auto& bg_struct : bg_structs){
+        const int2 blocks = make_int2((bg_struct.width + 7) / 8, (bg_struct.height + 7) / 8);
+        clearBackgroundShadowMapsGrads<<<dim3(blocks.x,blocks.y), dim3(8,8)>>>(bg_struct);
+    }
 }
 
 void Color_Correction::call_forward_backward(const int SMs, const bool training) {

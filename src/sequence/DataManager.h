@@ -380,6 +380,10 @@ public:
         return params.getBool("Envmap#OptimizeEnvmap");
     }
 
+    bool trainBackgroundShadowMaps() const{
+        return params.getBool("Window#TrainBackgroundShadowMaps");
+    }
+
     bool& getOptimizePerCamLatentCode();
     bool& getOptimizeColorCorrection();
     bool& getOptimizePerChannelColorCorrection();
