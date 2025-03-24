@@ -311,8 +311,15 @@ void Sequence::prepareVolume(){
 void Sequence::exportData(){
 	int selectedTimeStamp = params.getInt("SelectedTimestamp");
 
+    const auto folder = std::filesystem::path(params.getString("Window#SceneConfigFile")).parent_path();
+
+    std::string exportDir = params.getString("Window#ExportDir");
+    if(std::filesystem::path(exportDir).is_relative()){
+        exportDir = folder.string() + "/" + exportDir;
+    }
+
 	std::stringstream path;
-	path <<params.getString("Window#ExportDir");
+	path <<exportDir;
 	path <<"/LOD" <<std::to_string(dataManager.getCurrentLOD());
 
 	std::filesystem::create_directories(path.str());
