@@ -33,11 +33,11 @@ Issues, questions or suggestions can be posted on [this github repository](https
 - gcc/g++ (tested with 11.4) or visual studio (tested with version 22)
 - cuda toolkit (tested with 11.7 and 12.6)
 
-### Intallation on Linux
+### Installation on Linux
 
 Assuming gcc-11 and cuda 11.7 are installed:
 
-- Intall the following packages:
+- Install the following packages:
   > sudo apt-get install -y xorg-dev
 - Clone the repo:
 > git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
@@ -60,7 +60,7 @@ Assuming gcc-11 and cuda 11.7 are installed:
 > make -j  
 > cd ../
 
-### Intallation on Windows
+### Installation on Windows
 
 Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
 
@@ -195,6 +195,22 @@ Once the mesh is unwrapped, a texture can be extracted from the volume data inst
 # Data format
 
 Information about the data format used for the inputs and outputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).
+
+# Python interface
+
+A python interface is provided in [VolumeDataLoader.py](scripts/warp_interface/VolumeDataLoader.py). This interface allows to load the binary data exported by the reconstruction algorithm and interact with via pytorch tensors. Supported operations include:
+
+- Direct access to the underlying data structures, SDF values, features, etc...
+- Mesh extraction with marching cubes, mesh exporting.
+- Computation of the normal vectors.
+- Computation of the spatial features.
+- Interpolation of the spherical harmonic probes.
+- Spherical harmonic basis evaluation.
+- Color prediction with the neural network.
+- Slicing of the volume along a user defined axis-aligned plane for convenient visualization.
+
+To use this code, [warp](https://github.com/NVIDIA/warp) must be additionally installed.
+Example code is available in [ExampleMain.py](scripts/warp_interface/ExampleMain.py).
 
 # Internal dependencies
 
