@@ -20,3 +20,5 @@ out/*
 .vs/*
 .idea/*
 .vscode/*
+scripts/warp_interface/out/*
+scripts/warp_interface/__pycache__/*
