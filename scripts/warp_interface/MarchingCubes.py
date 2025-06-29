@@ -398,6 +398,10 @@ def makeVertex(edge: wp.int32,
                tsdf_5: wp.float32,
                tsdf_6: wp.float32,
                tsdf_7: wp.float32):
+    """
+    Helper function to create a vertex on a given edge of the cube.
+    There are 12 possible cases.
+    """
     if edge == 0:
         d = (tsdf_0 + tsdf_1) / (tsdf_0 - tsdf_1)
         return wp.vec3(-1.0, +d, -1.0) * 0.5
@@ -450,18 +454,23 @@ def marchingCubes_kernel(
     occupancy_lvl1 : wp.array3d(dtype=wp.int32),
     compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64),
     lookup_table: wp.array2d(dtype=wp.int32)):
+    """
+    Implements a sparse version of marching cubes, much faster than a dense version would be.
+    """
 
-    tid = wp.tid()
+    tid = wp.tid()  # index of the thread, corresponds to the index of the voxel
+    block_index = tid / 64 # index of the block of voxels
+    u, v, w = tid % 4, (tid / 4) % 4, (tid / 16) % 4 # local coordinates of the voxel within its 4^3 block
 
-    block_index = tid / 64
-    u, v, w = tid % 4, (tid / 4) % 4, (tid / 16) % 4
+    desc = block_descriptors_lvl2[block_index] 
 
-    desc = block_descriptors_lvl2[block_index]
-    if desc.w != 1:
+    if desc.w != 1: # Check if the block of voxels is in use
         return
     
+    # coordinates of the voxel in the scene
     voxel_coords = wp.vec3i(desc.x, desc.y, desc.z) * 4 + wp.vec3i(u, v, w)
 
+	# Get the TSDF of the 8 closest voxels
     _, tsdf_0, ok_0 = lookupTSDF(voxel_coords + wp.vec3i(0,0,0),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     _, tsdf_1, ok_1 = lookupTSDF(voxel_coords + wp.vec3i(0,1,0),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     _, tsdf_2, ok_2 = lookupTSDF(voxel_coords + wp.vec3i(1,1,0),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
@@ -470,10 +479,14 @@ def marchingCubes_kernel(
     _, tsdf_5, ok_5 = lookupTSDF(voxel_coords + wp.vec3i(0,1,1),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     _, tsdf_6, ok_6 = lookupTSDF(voxel_coords + wp.vec3i(1,1,1),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     _, tsdf_7, ok_7 = lookupTSDF(voxel_coords + wp.vec3i(1,0,1),  voxels_per_side, smoothedTSDF, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
- 
+	
+	# return if one of them is missing
     if not (ok_0 and ok_1 and ok_2 and ok_3 and ok_4 and ok_5 and ok_6 and ok_7):
         return
 
+	# Each of the 8 corners can have a tsdf > 0 or tsdf <= 0.0, that 256 possibilities.
+    # We test all the corners to find the exact situation we are in, 
+	# which corresponds to an index in the look-up table.
     voxelCase = 0
     if tsdf_0 > 0.0:
         voxelCase += 1
@@ -492,27 +505,36 @@ def marchingCubes_kernel(
     if tsdf_7 > 0.0:
         voxelCase += 128
 
+	# Check how many triangles we have to generate based on voxelCase.
     triangles = lookup_table[voxelCase][0]
 
     if triangles == 0:
-        return
+        return # Early out for most voxels
     
+	# Increment a global atomic counter to known where we should write the generate vertices
+    # warp-level intrinsics may or may not be used by the compiler here, but these operations are not exposed in Warp :(
     vertex_write_offset = wp.atomic_add(vertex_counter, 0, triangles * 3)
 
+	# Each voxel looks at its neighbors to form a 2x2x2 cube.
+    # The center of the cube is located 1 unit away from the lower corner of the main voxel.
     voxelCenter = wp.vec3(voxel_coords) + wp.vec3(1.0)
     for k in range(triangles):
+        # Make three vertices per triangle that we have to generate
         p0 = makeVertex(lookup_table[voxelCase][k * 3 + 1], tsdf_0, tsdf_1, tsdf_2, tsdf_3, tsdf_4, tsdf_5, tsdf_6, tsdf_7)
         p1 = makeVertex(lookup_table[voxelCase][k * 3 + 2], tsdf_0, tsdf_1, tsdf_2, tsdf_3, tsdf_4, tsdf_5, tsdf_6, tsdf_7)
         p2 = makeVertex(lookup_table[voxelCase][k * 3 + 3], tsdf_0, tsdf_1, tsdf_2, tsdf_3, tsdf_4, tsdf_5, tsdf_6, tsdf_7)
 
+		# Output the vertices in world-space rather than voxel space
         p0 = (p0 + voxelCenter) * voxel_size + minCorner
         p1 = (p1 + voxelCenter) * voxel_size + minCorner
         p2 = (p2 + voxelCenter) * voxel_size + minCorner
 
+		# Optional 4x4 transform
         ws_p0 = transform * wp.vec4(p0.x, p0.y, p0.z, 1.0)
         ws_p1 = transform * wp.vec4(p1.x, p1.y, p1.z, 1.0)
         ws_p2 = transform * wp.vec4(p2.x, p2.y, p2.z, 1.0)
 
+		# Write the vertices in the buffer if it's big enough.
         if vertex_write_offset + k * 3 + 2 < vertices.shape[0]:
             vertices[vertex_write_offset + k * 3 + 0] = ws_p0
             vertices[vertex_write_offset + k * 3 + 1] = ws_p1

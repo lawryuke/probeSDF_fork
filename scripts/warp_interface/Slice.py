@@ -66,7 +66,13 @@ def volume_slice_kernel(
     inoutFlag_lvl0: wp.array3d(dtype=wp.uint64),
     inoutFlag_lvl1: wp.array3d(dtype=wp.uint64),
     inoutFlag_lvl2: wp.array3d(dtype=wp.uint64)):
+    """
+    Takes a 2D slice of the sparse voxel grid.
+    We run one thread for each pixel of the slice.
+    """
 
+    # Compute the coordinates of the pixel in the 2D slice
+    # We use tiles of 16x16 threads.
     Sy = out_image.shape[0]
     Sx = out_image.shape[1]
     Nx, Ny = (Sx + 15) / 16, (Sy + 15) / 16
@@ -77,11 +83,13 @@ def volume_slice_kernel(
     Tx, Ty = tile % Nx, tile / Nx
     tx, ty = tid % 16, (tid / 16) % 16
 
+    # 2D coordinates in the slice
     u, v = Tx * 16 + tx, Ty * 16 + ty
 
     if u >= Sx or v >= Sy:
         return # Out of bounds
     
+    # The 3rd coordinate of the slice is supplied as an argument.
     coords = wp.vec3i(-1, -1, -1)
     if axis == 0: # slice along X
         coords = wp.vec3i(slice_position, u, v)
@@ -90,25 +98,30 @@ def volume_slice_kernel(
     else: # slice along Z
         coords = wp.vec3i(u, v, slice_position)
 
+    # Now that we have a 3D coordinate in the volume, 
+    # we do a lookup to find out if the voxel at the queried location exists.
+    # We also retrieve the level at which we looked in the sparse structure 
+    # and whether the query point is inside or outside of the implicit surface
     lookup_coord, allocated, lvl, inside = lookupCheckWithLvl(coords, voxels_per_side, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2, inoutFlag_lvl0, inoutFlag_lvl1, inoutFlag_lvl2)
 
     if not allocated:
-        s = wp.float32(lvl) / 3.0
+        s = wp.float32(lvl) / 3.0 # lvl is 0, 1 or 2. We map it to a color so that we can visualize the hierarchy
         if not inside:
             out_image[v][u] = wp.vec4(s, s, s, 1.0)
         else:
+            # Alter the color if we are inside of the implicit surface, also for visualization
             out_image[v][u] = wp.vec4(1.0, s, s, 1.0)
         return
     
-    if type == 0:
+    if type == 0: # Output the tsdf as a color
         tsdf = wp.float32(smoothedTSDF[lookup_coord.z][lookup_coord.y][lookup_coord.x])
         out_image[v][u] = wp.vec4(wp.max(tsdf, 0.0), 0.0, wp.max(-tsdf, 0.0), 1.0)
-    elif type == 1:
+    elif type == 1: # Output the normal as a color
         normal = wp.vec4(normals[lookup_coord.z][lookup_coord.y][lookup_coord.x])
         out_image[v][u] = wp.vec4(normal.x * 0.5 + 0.5,
                                 normal.y * 0.5 + 0.5,
                                 normal.z * 0.5 + 0.5, 1.0)
-    elif type == 2:
+    elif type == 2: # Directly interpret the supplied attribute as a color.
         data = wp.vec4(custom_data[lookup_coord.z][lookup_coord.y][lookup_coord.x])
         out_image[v][u] = wp.vec4(data)
     else:

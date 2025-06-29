@@ -17,6 +17,9 @@ def lookupColor(p: wp.vec3i, voxels_per_side: wp.vec3i,
             occupancy_lvl0 : wp.array3d(dtype=wp.int32),
             occupancy_lvl1 : wp.array3d(dtype=wp.int32),
             compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64)):
+    """
+    Helper function to retrieve the color of a voxel
+    """
     lookup_coord, ok = lookupCheck(p, voxels_per_side, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     if ok:
         return wp.vec4(voxel_colors[lookup_coord.z][lookup_coord.y][lookup_coord.x])
@@ -34,16 +37,22 @@ def extractVertexColors_kernel(
     occupancy_lvl0 : wp.array3d(dtype=wp.int32),
     occupancy_lvl1 : wp.array3d(dtype=wp.int32),
     compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64)):
+    """
+    Interpolate the color field at the location of the mesh vertices.
+    """
 
-    tid = wp.tid()
+    tid = wp.tid() # We run one thread per vertex of the mesh
 
-    vert = vertices[tid]
+    vert = vertices[tid] # Get the vertex coordinate
 
+    # Convert from world-space to voxel-space.
+    # We have to remove 0.5 to get correct voxel coordinates and interpolation weights.
     p = (wp.vec3(vert.x, vert.y, vert.z) - minCorner) * (1.0 / voxel_size) - wp.vec3(0.5)
     floor_p = wp.vec3(wp.floor(p.x), wp.floor(p.y), wp.floor(p.z))
-    frac = p - floor_p
-    int_p = wp.vec3i(floor_p)
+    frac = p - floor_p # Interpolation weights
+    int_p = wp.vec3i(floor_p) # Integer coordinates of the lower voxel
 
+    # Fetch the color the 8 nearest voxels
     v000 = lookupColor(int_p+wp.vec3i(0,0,0), voxels_per_side, voxel_colors, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     v001 = lookupColor(int_p+wp.vec3i(1,0,0), voxels_per_side, voxel_colors, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     v010 = lookupColor(int_p+wp.vec3i(0,1,0), voxels_per_side, voxel_colors, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
@@ -53,6 +62,7 @@ def extractVertexColors_kernel(
     v110 = lookupColor(int_p+wp.vec3i(0,1,1), voxels_per_side, voxel_colors, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
     v111 = lookupColor(int_p+wp.vec3i(1,1,1), voxels_per_side, voxel_colors, occupancy_lvl0, occupancy_lvl1, compressedOccupancy_lvl2)
 
+    # Trilinear interpolation
     v00 = wp.lerp(v000, v001, frac.x)
     v01 = wp.lerp(v010, v011, frac.x)
 
@@ -65,4 +75,6 @@ def extractVertexColors_kernel(
     val = wp.lerp(v0, v1, frac.z)
     val = wp.max(wp.min(val, wp.vec4(1.0)), wp.vec4(0.0))
     val.w = 1.0
+
+    # We store one rgba color for each vertex
     vertex_colors[tid] = wp.vec4h(val)

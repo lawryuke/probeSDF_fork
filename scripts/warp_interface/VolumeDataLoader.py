@@ -48,8 +48,8 @@ from Convolution import convolveTSDF_kernel
 from Normals import computeNormals_kernel
 from Slice import volume_slice_kernel
 from MarchingCubes import marchingCubes_kernel, makeMarchingCubesLUT
-from SpatialFeatures import computeSpatialFeatures_kernel
-from AngularFeatures import interpolateProbes_kernel, evalSHBasis_kernel, incidenceAngleEmbedding_kernel
+from SpatialFeatures import computeSpatialFeatures_kernel, sparseTriplanesToDenseTensor_kernel
+from AngularFeatures import interpolateProbes_kernel, evalSHBasis_kernel, incidenceAngleEmbedding_kernel, sparseProbesToDenseTensor_kernel
 from VertexColors import extractVertexColors_kernel
 import trimesh
 
@@ -352,10 +352,15 @@ class VolumeData:
         ]
 
         # wp.config.print_launches = True
-        # wp.config.verbose = True
+        # wp.config.verbose = False
         # wp.config.verbose_warnings = True
-        self.MarchingCubesLUT = None
 
+        print(f"Loaded volumetric data from {path}")
+        print(f"Level 0: coarse occupancy grid: {self.levels[0].occupancy.shape}")
+        print(f"Level 1: fine occupancy grid: {self.levels[1].occupancy.shape} | Allocated coarse blocks: {self.levels[1].capacity}")
+        print(f"Level 2: voxel atlas: {self.rawTSDF.shape} | Allocated voxel blocks: {self.levels[2].capacity}")
+
+        self.MarchingCubesLUT = None
         self.convolveTSDF()
         self.computeNormals()
 
@@ -399,7 +404,7 @@ class VolumeData:
                     self.levels[2].compressedOccupancy
                 ], record_tape=False)
             
-    def marchingCubes(self, expected_vertices=0, max_vertices = 10000000):
+    def marchingCubes(self, expected_vertices=0, max_vertices = 20000000):
         """
             Applies the marching cube algorithm on the sparse grid.
             Only a list of vertices is returned. 
@@ -409,9 +414,9 @@ class VolumeData:
             self.MarchingCubesLUT = makeMarchingCubesLUT()
 
         # make sure max_vertices > 0
-        max_vertices = max(max_vertices, 1000)
+        max_vertices = max(max_vertices, 1000) // 3 * 3
         # make sure expected_vertices <= max_vertices
-        expected_vertices = max(min(expected_vertices, max_vertices), 0)
+        expected_vertices = max(min(expected_vertices, max_vertices), 0) // 3 * 3
 
         lvl = self.levels[2]
         num_blocks = lvl.capacity
@@ -699,14 +704,17 @@ class VolumeData:
         C = C.to(dtype=torch.float16)
 
         with wp.ScopedTimer("Color prediction MLP", synchronize=True):
-            Y = torch.relu(X @ A.T)
-            Z = torch.relu(Y @ B.T)
-            W = torch.sigmoid(Z @ C.T)
+            X = torch.relu(X @ A.T)
+            X = torch.relu(X @ B.T)
+            W = torch.sigmoid(X @ C.T)
         
         W = W.reshape((depth, width, height, 4))
         return W
 
     def extractVertexColors(self, vertices, voxel_colors):
+        """
+        Extract per-vertex colors by interpolating the color field.
+        """
         num_vertices = vertices.shape[0]
         vertex_colors = torch.zeros((num_vertices, 4), dtype=torch.float16, device=DEVICE)
 
@@ -721,3 +729,83 @@ class VolumeData:
                 ], record_tape=False)
 
         return vertex_colors
+    
+
+    def getDenseProbeTensor(self):
+        """
+        Converts the sparse SH probes to a dense representation.
+        returns a tensor with shape (sh_coeffs, D+1, H+1, W+1, C) with C the dimensionality of the angular features.
+        D, H, W correspond to the depth, height and width of the scene divided by 16 and rounded up.
+        We add + 1 to the dimensions to account for interpolation (e.g. a 2x2x2 grid has 3x3x3 corners). 
+        """
+
+        width, height, depth = (self.voxels_per_side[0] + 15) // 16, (self.voxels_per_side[1] + 15) // 16, (self.voxels_per_side[2] + 15) // 16
+
+        sh_order = self.encodingData.ANGULAR_FEATURES_SH_ORDER
+        sh_coeffs = sh_order * sh_order 
+
+        out_tensors = []
+        num_coarse_blocks = self.levels[1].capacity
+
+        with wp.ScopedTimer("sparseProbesToDenseTensor_kernel", synchronize=True):
+            for i in range(self.angular_feature_bands):
+                out_tensor = torch.zeros((sh_coeffs, depth+1, height+1, width+1, 4), dtype=torch.float16, requires_grad=False, device=DEVICE)
+                wp.launch(kernel=sparseProbesToDenseTensor_kernel, dim=num_coarse_blocks*128, block_dim=128, 
+                    inputs=[
+                        sh_coeffs, 
+                        self.levels[1].blocks,
+                        self.packed_angular_features[i],
+                        out_tensor
+                    ], record_tape=False)
+                out_tensors.append(out_tensor)
+
+        out_tensors = torch.cat(out_tensors, 4)
+        return out_tensors
+
+
+    def getDenseTriPlaneTensor(self):
+        """
+        Converts the sparse tri-plane factorization to a dense representations.
+        returns a tensor with shape (3, D, H, W, 16, 16, C) with C the dimensionality of the spatial features.
+        D, H, W correspond to the depth, height and width of the scene divided by 16 and rounded up.
+        See "getSpatialFeatureFromDenseTriplane()" to understand how to index this tensor.
+        """
+        width, height, depth = (self.voxels_per_side[0] + 15) // 16, (self.voxels_per_side[1] + 15) // 16, (self.voxels_per_side[2] + 15) // 16
+
+        out_tensors = []
+        num_coarse_blocks = self.levels[1].capacity
+
+        with wp.ScopedTimer("sparseTriplanesToDenseTensor_kernel", synchronize=True):
+            for i in range(self.spatial_feature_bands):
+                # We have to merge some dimensions as one since Warp only supports up to 5d tensors.
+                out_tensor = torch.zeros((3, depth*height*width, 256, 4), dtype=torch.float16, requires_grad=False, device=DEVICE)
+                wp.launch(kernel=sparseTriplanesToDenseTensor_kernel, dim=num_coarse_blocks*256, block_dim=256, 
+                    inputs=[
+                        self.voxels_per_side, 
+                        num_coarse_blocks,
+                        self.levels[1].blocks,
+                        self.features[i],
+                        out_tensor
+                    ], record_tape=False)
+                out_tensor = out_tensor.reshape((3, depth, height, width, 16, 16, 4))
+                out_tensors.append(out_tensor)
+
+        out_tensors = torch.cat(out_tensors, 6)
+        return out_tensors
+    
+    def getSpatialFeatureFromDenseTriplane(self, denseTriplane, coords: wp.vec3i):
+        """
+        This function shows how to index the dense tri-plane tensor.
+        coords: a voxel coordinate in the [0, voxels_per_side[ interval.
+        """
+        coarse_coords = wp.vec3i(coords.x // 16, coords.y // 16, coords.z // 16)
+        local_coords = wp.vec3i(coords.x % 16, coords.y % 16, coords.z % 16)
+
+        # The planes are: yz | zx | xy
+        f0 = denseTriplane[0][coarse_coords.z][coarse_coords.y][coarse_coords.x][local_coords.z][local_coords.y]
+        f1 = denseTriplane[1][coarse_coords.z][coarse_coords.y][coarse_coords.x][local_coords.x][local_coords.z]
+        f2 = denseTriplane[2][coarse_coords.z][coarse_coords.y][coarse_coords.x][local_coords.y][local_coords.x]
+
+        # Component-wise multiplication of the features
+        f = f0 * f1 * f2
+        return f

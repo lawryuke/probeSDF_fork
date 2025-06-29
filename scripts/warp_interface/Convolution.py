@@ -21,20 +21,25 @@ def convolveTSDF_kernel(
     occupancy_lvl0 : wp.array3d(dtype=wp.int32),
     occupancy_lvl1 : wp.array3d(dtype=wp.int32),
     compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64)):
+    """
+    Applies a 5^3 gaussian kernel on the rawTSDF.
+    Stores the smoothed TSDF in smoothedTSDF.
+    """
 
-    tid = wp.tid()
-    block_index = tid / 64
-    u, v, w = tid % 4, (tid / 4) % 4, (tid / 16) % 4
+    tid = wp.tid()  # index of the thread, corresponds to the index of the voxel
+    block_index = tid / 64 # index of the block of voxels
+    u, v, w = tid % 4, (tid / 4) % 4, (tid / 16) % 4 # local coordinates of the voxel within its 4^3 block
 
-    desc = block_descriptors_lvl2[block_index]
+    desc = block_descriptors_lvl2[block_index] 
 
-    if desc.w != 1:
+    if desc.w != 1: # Check if the block of voxels is in use
         return
     
     tsdf = wp.float32(0.0)
     total_weight = wp.float32(0.0)
 
-    voxel_coords = wp.vec3i(desc.x, desc.y, desc.z) * 4 + wp.vec3i(u, v, w)
+    # coordinates of the voxel in the scene
+    voxel_coords = wp.vec3i(desc.x, desc.y, desc.z) * 4 + wp.vec3i(u, v, w) 
     voxel_lookup_coord, voxel_is_allocated = lookupCheck(voxel_coords,
                                         voxels_per_side,
                                         occupancy_lvl0,
@@ -42,6 +47,7 @@ def convolveTSDF_kernel(
                                         compressedOccupancy_lvl2)
     
     if voxel_is_allocated:
+        # iterate over the 5^3 neighborhood of the voxel
         for i in range(-2, 3):
             for j in range(-2, 3):
                 for k in range(-2, 3):
@@ -50,12 +56,12 @@ def convolveTSDF_kernel(
                                         occupancy_lvl0,
                                         occupancy_lvl1,
                                         compressedOccupancy_lvl2)
-                    if ok:
+                    if ok: # Test if the neighbor exists
                         weight = gaussian_weights[abs(i)] * gaussian_weights[abs(j)] * gaussian_weights[abs(k)]
                         tsdf += wp.float32(rawTSDF[lookup_coord.z][lookup_coord.y][lookup_coord.x]) * weight
                         total_weight += weight
 
         if total_weight > 0.0:
-            tsdf = tsdf / total_weight
+            tsdf = tsdf / total_weight # normalize the weight to sum up to one.
 
-    smoothedTSDF[voxel_lookup_coord.z][voxel_lookup_coord.y][voxel_lookup_coord.x] = wp.float16(tsdf)
+        smoothedTSDF[voxel_lookup_coord.z][voxel_lookup_coord.y][voxel_lookup_coord.x] = wp.float16(tsdf)

@@ -212,6 +212,8 @@ A python interface is provided in [VolumeDataLoader.py](scripts/warp_interface/V
 To use this code, [warp](https://github.com/NVIDIA/warp) must be additionally installed.
 Example code is available in [ExampleMain.py](scripts/warp_interface/ExampleMain.py).
 
+Note: A fairly recent version of pytorch (>2.5.1) is needed here with uint64 support.
+
 # Internal dependencies
 
 These libraries are packaged in src/
