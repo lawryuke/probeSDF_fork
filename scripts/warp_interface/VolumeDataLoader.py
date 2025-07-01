@@ -374,13 +374,19 @@ class VolumeData:
         num_blocks = self.levels[2].capacity
         num_voxels = num_blocks * 64
 
+        self.convolution_offsets = [[i, j, k] for i in range(-2, 3) for j in range(-2, 3) for k in range(-2, 3)]
+        self.convolution_offsets = np.array(self.convolution_offsets, dtype=np.int32)
+        self.convolution_offsets = torch.tensor(self.convolution_offsets, dtype=torch.int32, device=DEVICE, requires_grad=False)
+
+
         with wp.ScopedTimer("convolveTSDF_kernel", synchronize=True):
             wp.launch(kernel=convolveTSDF_kernel, dim=num_voxels, block_dim=64, 
                 inputs=[
                     self.voxels_per_side, weights, 
                     self.levels[2].blocks, self.rawTSDF, self.tsdf,
                     self.levels[0].occupancy, self.levels[1].occupancy,
-                    self.levels[2].compressedOccupancy
+                    self.levels[2].compressedOccupancy,
+                    self.convolution_offsets
                 ], record_tape=False)
         
     def computeNormals(self):
@@ -469,10 +475,15 @@ class VolumeData:
         Saves the mesh using trimesh. Duplicated vertices will be removed here.
         Per-vertex colors can be optionally supplied.
         """
+        transform = self.getSceneTransform()
+        scaleMat = self.getScaleMatrix()
+        transform = scaleMat @ transform
+
+        transform = torch.tensor(transform, device=DEVICE, requires_grad=False)
+
+        vertices = vertices @ transform.T
         vertices = vertices[:, :3]
         vertices = vertices.cpu().numpy()
-
-        # Todo: apply the scene transform to put the mesh in the correct reference frame
 
         if vertex_colors is not None:
             vertex_colors = vertex_colors * 255.0
@@ -668,10 +679,11 @@ class VolumeData:
 
     
     def predictColors(self, spatial_features, angular_features, incidenceAngleEmbedding,
-                      camera_index = -1):
+                      latent_code_index = -1):
         """
         Applies the MLP on the given features to produce per-voxel colors.
-        camera_index: set this value to use the latent code of that camera. 
+        latent_code_index: set this value to use the latent code of that camera. 
+        A value of -1 indicates that no latent codes should be used.
         """
         width, height, depth = self.tsdf.shape
 
@@ -687,10 +699,10 @@ class VolumeData:
         X = X.reshape((-1, 32))
 
         A, B = self.A, self.B
-        if camera_index >= 0:
+        if latent_code_index >= 0:
             # Replace the last column of A and B with their respective latent codes
-            a = self.camera_latent_codes[camera_index][:32]
-            b = self.camera_latent_codes[camera_index][32:]
+            a = self.camera_latent_codes[latent_code_index][:32]
+            b = self.camera_latent_codes[latent_code_index][32:]
             A[:,31] = a
             B[:,31] = b
             
@@ -809,3 +821,63 @@ class VolumeData:
         # Component-wise multiplication of the features
         f = f0 * f1 * f2
         return f
+    
+    def eulerAngleXZY(self, t1, t2, t3):
+        # copy/paste of the equivalent glm function
+        c1 = np.cos(t1)
+        s1 = np.sin(t1)
+        c2 = np.cos(t2)
+        s2 = np.sin(t2)
+        c3 = np.cos(t3)
+        s3 = np.sin(t3)
+        res = np.zeros((4,4), dtype=np.float32)
+        res[0][0] = c2 * c3
+        res[0][1] = s1 * s3 + c1 * c3 * s2
+        res[0][2] = c3 * s1 * s2 - c1 * s3
+        res[0][3] = 0.0
+        res[1][0] =-s2
+        res[1][1] = c1 * c2
+        res[1][2] = c2 * s1
+        res[1][3] = 0.0
+        res[2][0] = c2 * s3
+        res[2][1] = c1 * s2 * s3 - c3 * s1
+        res[2][2] = c1 * c3 + s1 * s2 *s3
+        res[2][3] = 0.0
+        res[3][0] = 0.0
+        res[3][1] = 0.0
+        res[3][2] = 0.0
+        res[3][3] = 1.0
+        return res.T # need to transpose since glm is column major.
+
+
+    def getSceneTransform(self):
+        """
+        The return matrix transforms a point in the reference frame of the reconstruction volume 
+        to the reference frame of the cameras' calibration. 
+        """
+        s = self.scene_params.SceneScale
+        r = self.scene_params.RotationEuler
+        t = self.scene_params.Translation
+        transform = self.eulerAngleXZY(np.radians(r[0]), np.radians(r[1]), np.radians(r[2]))
+        transform = transform * s
+        transform[0][3] = t[0]
+        transform[1][3] = t[1]
+        transform[2][3] = t[2]
+        transform[3][3] = 1.0
+        return transform
+    
+    def convertCoordFromCalibToScene(self, x, y, z):
+        """
+        Convert a coordinate from the reference frame of the calibration data
+        to the reference frame of the reconstruction volume.
+        """
+        transform = self.getSceneTransform()
+        inv = np.linalg.inv(transform)
+        res = inv @ np.array([x, y, z, 1.0]).T
+        res = res.flatten()
+        return res[0], res[1], res[2] 
+    
+    def getScaleMatrix(self):
+        """ Returns the transform defined at export time (used for DTU). """
+        return np.array(self.scene_params.ScaleMatrix, dtype=np.float32).T
+

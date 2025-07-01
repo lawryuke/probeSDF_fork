@@ -19,6 +19,10 @@ dir = os.path.dirname(os.path.realpath(__file__))
 input_path = dir + "/vol_0.zip"
 output_path = dir + "/out/"
 
+# Use this to predict colors based on the latent code of a given camera
+# Set this value to -1 if the scene was trained without per-camera latent codes
+latent_code_index=14 
+
 os.makedirs(output_path, exist_ok=True)
 
 # Read the binary data
@@ -29,7 +33,7 @@ spatial_features = data.computeSpatialFeatures()
 interpolated_sh_coeffs = data.interpolateProbes()
 angular_features = data.evalSHBasis(interpolated_sh_coeffs, cameraPos=None)
 embedding = data.computeIncidenceAngleEmbedding(cameraPos=None)
-voxel_colors = data.predictColors(spatial_features, angular_features, embedding, camera_index=14)
+voxel_colors = data.predictColors(spatial_features, angular_features, embedding, latent_code_index=latent_code_index)
 
 # Extract a mesh and save it
 vertices = data.marchingCubes()
@@ -56,4 +60,8 @@ B = torch.abs(angular_features[0])
 exportSlice(B, path=output_path+"slice_angular_features.png")
 
 exportSlice(voxel_colors, path=output_path+"slice_voxel_colors.png")
+
 exportSlice(data.normals * 0.5 + 0.5, path=output_path+"slice_normals.png")
+
+# planeTensor = data.getDenseTriPlaneTensor()
+# probeTensor = data.getDenseProbeTensor()

@@ -91,7 +91,7 @@ def sparseTriplanesToDenseTensor_kernel(
     out_tensor: wp.array3d(dtype=wp.vec4h)):
 
     tid = wp.tid()
-    coarseBlockID = tid / 128
+    coarseBlockID = tid / 256
     desc = block_descriptors_lvl1[coarseBlockID] 
 
     if desc.w != 1:

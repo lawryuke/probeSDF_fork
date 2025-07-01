@@ -20,7 +20,8 @@ def convolveTSDF_kernel(
     smoothedTSDF: wp.array3d(dtype=wp.float16),
     occupancy_lvl0 : wp.array3d(dtype=wp.int32),
     occupancy_lvl1 : wp.array3d(dtype=wp.int32),
-    compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64)):
+    compressedOccupancy_lvl2: wp.array3d(dtype=wp.uint64),
+    convolution_offsets: wp.array1d(dtype=wp.vec3i)):
     """
     Applies a 5^3 gaussian kernel on the rawTSDF.
     Stores the smoothed TSDF in smoothedTSDF.
@@ -48,18 +49,19 @@ def convolveTSDF_kernel(
     
     if voxel_is_allocated:
         # iterate over the 5^3 neighborhood of the voxel
-        for i in range(-2, 3):
-            for j in range(-2, 3):
-                for k in range(-2, 3):
-                    grid_coords = voxel_coords + wp.vec3i(i,j,k)
-                    lookup_coord, ok = lookupCheck(grid_coords, voxels_per_side,
-                                        occupancy_lvl0,
-                                        occupancy_lvl1,
-                                        compressedOccupancy_lvl2)
-                    if ok: # Test if the neighbor exists
-                        weight = gaussian_weights[abs(i)] * gaussian_weights[abs(j)] * gaussian_weights[abs(k)]
-                        tsdf += wp.float32(rawTSDF[lookup_coord.z][lookup_coord.y][lookup_coord.x]) * weight
-                        total_weight += weight
+        # The list of offsets is supplied through a tensor, instead of using a triple nested for loop.
+        # Using a nested for loop takes forever to compile due to the compiler unrolling all 125 iterations.
+        for i in range(convolution_offsets.shape[0]):
+            offset = convolution_offsets[i] # in [-2, +2]^3
+            grid_coords = voxel_coords + offset
+            lookup_coord, ok = lookupCheck(grid_coords, voxels_per_side,
+                                occupancy_lvl0,
+                                occupancy_lvl1,
+                                compressedOccupancy_lvl2)
+            if ok: # Test if the neighbor exists
+                weight = gaussian_weights[abs(offset.x)] * gaussian_weights[abs(offset.y)] * gaussian_weights[abs(offset.z)]
+                tsdf += wp.float32(rawTSDF[lookup_coord.z][lookup_coord.y][lookup_coord.x]) * weight
+                total_weight += weight
 
         if total_weight > 0.0:
             tsdf = tsdf / total_weight # normalize the weight to sum up to one.

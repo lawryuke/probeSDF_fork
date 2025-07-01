@@ -11,6 +11,9 @@
 
 import warp as wp
 
+# wp.config.mode = "debug"
+# wp.config.verify_cuda = True
+
 @wp.func
 def mod4(c: wp.vec3i):
     """ Returns c % 4 """
