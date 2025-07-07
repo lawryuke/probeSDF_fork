@@ -207,6 +207,7 @@ A python interface is provided in [VolumeDataLoader.py](scripts/warp_interface/V
 - Interpolation of the spherical harmonic probes.
 - Spherical harmonic basis evaluation.
 - Color prediction with the neural network.
+- Volume rendering.
 - Slicing of the volume along a user defined axis-aligned plane for convenient visualization.
 
 To use this code, [warp](https://github.com/NVIDIA/warp) must be additionally installed.

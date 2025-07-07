@@ -28,6 +28,7 @@ def lookupColor(p: wp.vec3i, voxels_per_side: wp.vec3i,
 
 @wp.kernel
 def extractVertexColors_kernel(
+    transform: wp.mat44f,
     voxels_per_side: wp.vec3i,
     voxel_size: wp.float32,
     minCorner: wp.vec3,
@@ -43,7 +44,8 @@ def extractVertexColors_kernel(
 
     tid = wp.tid() # We run one thread per vertex of the mesh
 
-    vert = vertices[tid] # Get the vertex coordinate
+    rawVert = vertices[tid] # Get the vertex coordinate
+    vert = transform @ wp.vec4(rawVert.x, rawVert.y, rawVert.z, 1.0)
 
     # Convert from world-space to voxel-space.
     # We have to remove 0.5 to get correct voxel coordinates and interpolation weights.

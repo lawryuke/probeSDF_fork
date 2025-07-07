@@ -15,6 +15,18 @@ import warp as wp
 # wp.config.verify_cuda = True
 
 @wp.func
+def rshift(c: wp.vec3ui, s: wp.uint32):
+    return wp.vec3ui(c.x >> s, c.y >> s, c.z >> s)
+
+@wp.func
+def rshift(c: wp.vec3i, s: wp.int32):
+    return wp.vec3i(c.x >> s, c.y >> s, c.z >> s)
+
+@wp.func
+def div(a: wp.vec3, b: wp.vec3):
+    return wp.vec3(a.x / b.x, a.y / b.y, a.z / b.z)
+
+@wp.func
 def mod4(c: wp.vec3i):
     """ Returns c % 4 """
     return wp.vec3i(wp.bit_and(c.x, 3), wp.bit_and(c.y, 3), wp.bit_and(c.z, 3))
@@ -44,10 +56,32 @@ def linearize(coord: wp.vec3i, size: wp.vec3i):
     return coord.x + (coord.y + coord.z * size.y) * size.x
 
 @wp.func
+def unlinearize(k: wp.int32, size: wp.vec3i):
+    """ Uncoil the 1D coordinate into a 3D coordinate.
+        The returned coordinate lives in a 3D volume with side lengths size.
+    """
+    x = k % size.x
+    y = (k / size.x) % size.y
+    z = (k / size.x) / size.y
+    return wp.vec3i(x, y, z)
+
+@wp.func
+def fetchMask(masks: wp.array3d(dtype=wp.uint64), coord: wp.vec3i):
+    return masks[coord.z][coord.y][coord.x]
+
+@wp.func
+def fetchOccupancy(occupancy: wp.array3d(dtype=wp.int32), coord: wp.vec3i):
+    return occupancy[coord.z][coord.y][coord.x]
+
+@wp.func
+def fetchNeighbors(neighbors: wp.array3d(dtype=wp.vec4i), coord: wp.vec3i):
+    return neighbors[coord.z][coord.y][coord.x]
+
+@wp.func
 def checkMask(mask: wp.uint64, subCoords: wp.vec3i): # in [0, 3]
     """ Tests if the bit indexed by subCoords is set. """
     n = wp.uint64(linearize(subCoords, 4))
-    return wp.int32(wp.rshift(mask, n)) & 1 != 0
+    return (wp.rshift(mask, n) & wp.uint64(1)) != wp.uint64(0)
 
 @wp.func
 def unpackivec3(k : int):
@@ -57,6 +91,12 @@ def unpackivec3(k : int):
                     wp.bit_and(wp.rshift(k, 10), mask), 
                     wp.bit_and(wp.rshift(k, 20), mask))
 
+@wp.func
+def packivec3(c: wp.vec3i):
+    k = (c.z & 1023) << 20
+    k = k | ((c.y & 1023) << 10)
+    k = k | (c.x & 1023)
+    return k
 
 @wp.func
 def lookupCheck(coord: wp.vec3i, voxels_per_side: wp.vec3i,

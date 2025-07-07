@@ -51,6 +51,7 @@ from MarchingCubes import marchingCubes_kernel, makeMarchingCubesLUT
 from SpatialFeatures import computeSpatialFeatures_kernel, sparseTriplanesToDenseTensor_kernel
 from AngularFeatures import interpolateProbes_kernel, evalSHBasis_kernel, incidenceAngleEmbedding_kernel, sparseProbesToDenseTensor_kernel
 from VertexColors import extractVertexColors_kernel
+from VolumeRendering import computeTileNeighbors_kernel, volumeRendering_kernel, colorCorrection_kernel
 import trimesh
 
 #define GL_NEAREST 0x2600
@@ -256,6 +257,10 @@ class VolumeData:
     color_correction_curves: List[NDArray] # RGB correction curves, [NBCams x 32 x 3], 32 points, 3 channels
     camera_latent_codes: List[NDArray]  # [NBCams x 64], replaces the last column of A and B.
 
+    # The 8 nearest voxel blocks, for each voxel block, split in two groups of 4.
+    neighbors1: NDArray 
+    neighbors2: NDArray
+
     def __init__(self, path):
         bytes = ByteBuff.extract_zip(path)["vol.bin"]
         buff = ByteBuff(bytes)
@@ -303,7 +308,7 @@ class VolumeData:
 
         self.levels = tuple(levels)
         self.rawTSDF = buff.readTexture3D(dtype=np.half)
-        self.compressedOccupancyInterpolation = buff.readBuffer(np.int64)
+        self.compressedOccupancyInterpolation = buff.readBuffer(np.uint64)
         self.compressedOccupancyInterpolation = makeCube(self.compressedOccupancyInterpolation, self.levels[2].compressedOccupancyTextureSide)
 
         self.voxels_per_side = buff.unpack('iii')
@@ -363,6 +368,7 @@ class VolumeData:
         self.MarchingCubesLUT = None
         self.convolveTSDF()
         self.computeNormals()
+        self.computeVoxelBlockNeighbors()
 
     def convolveTSDF(self):
         """ 
@@ -410,6 +416,27 @@ class VolumeData:
                     self.levels[2].compressedOccupancy
                 ], record_tape=False)
             
+    def computeVoxelBlockNeighbors(self):
+        """
+        Pre-compute the 8 nearest neighbors for each voxel block.
+        """
+        width, height, depth = self.levels[1].occupancy.shape
+        self.neighbors1 = torch.zeros((depth, width, height, 4), dtype=torch.int32, requires_grad=False, device=DEVICE)
+        self.neighbors2 = torch.zeros((depth, width, height, 4), dtype=torch.int32, requires_grad=False, device=DEVICE)
+
+        num_coarse_blocks = self.levels[1].capacity
+        with wp.ScopedTimer("computeTileNeighbors_kernel", synchronize=True):
+            wp.launch(kernel=computeTileNeighbors_kernel, dim=num_coarse_blocks * 64, block_dim=64,
+                    inputs=[    
+                        self.voxels_per_side,
+                        self.levels[1].blocks,
+                        self.levels[0].occupancy,
+                        self.levels[1].occupancy,
+                        self.neighbors1,
+                        self.neighbors2
+                    ], record_tape=False)
+
+            
     def marchingCubes(self, expected_vertices=0, max_vertices = 20000000):
         """
             Applies the marching cube algorithm on the sparse grid.
@@ -433,10 +460,7 @@ class VolumeData:
         vertex_count = min(max(expected_vertices, 1000), max_vertices)
         vertices = torch.zeros(vertex_count * 4, dtype=torch.float32, device="cuda").reshape((-1, 4))
 
-        transform = wp.mat44f(wp.vec4(1.0, 0.0, 0.0, 0.0),
-                              wp.vec4(0.0, 1.0, 0.0, 0.0),
-                              wp.vec4(0.0, 0.0, 1.0, 0.0),
-                              wp.vec4(0.0, 0.0, 0.0, 1.0))
+        transform = self.getSceneTransform()
 
         while True:
             
@@ -475,13 +499,10 @@ class VolumeData:
         Saves the mesh using trimesh. Duplicated vertices will be removed here.
         Per-vertex colors can be optionally supplied.
         """
-        transform = self.getSceneTransform()
         scaleMat = self.getScaleMatrix()
-        transform = scaleMat @ transform
+        scaleMat = torch.tensor(scaleMat, device=DEVICE, requires_grad=False)
 
-        transform = torch.tensor(transform, device=DEVICE, requires_grad=False)
-
-        vertices = vertices @ transform.T
+        vertices = vertices @ scaleMat.T
         vertices = vertices[:, :3]
         vertices = vertices.cpu().numpy()
 
@@ -721,6 +742,8 @@ class VolumeData:
             W = torch.sigmoid(X @ C.T)
         
         W = W.reshape((depth, width, height, 4))
+        W[:,:,:,3] = self.tsdf
+
         return W
 
     def extractVertexColors(self, vertices, voxel_colors):
@@ -730,9 +753,12 @@ class VolumeData:
         num_vertices = vertices.shape[0]
         vertex_colors = torch.zeros((num_vertices, 4), dtype=torch.float16, device=DEVICE)
 
+        transform = np.linalg.inv(self.getSceneTransform())
+
         with wp.ScopedTimer("extractVertexColors_kernel", synchronize=True):
             wp.launch(kernel=extractVertexColors_kernel, dim=num_vertices, block_dim=256, 
                 inputs=[
+                    transform,
                     self.voxels_per_side, 
                     self.voxelSize, self.scene_params.minCorner, 
                     vertices, vertex_colors, voxel_colors,
@@ -849,6 +875,16 @@ class VolumeData:
         res[3][3] = 1.0
         return res.T # need to transpose since glm is column major.
 
+    def getSceneRotation(self):
+        r = self.scene_params.RotationEuler
+        transform = self.eulerAngleXZY(np.radians(r[0]), np.radians(r[1]), np.radians(r[2]))
+        return transform[:3,:3]
+    
+    def getSceneTranslation(self):
+        return np.array(self.scene_params.Translation)
+    
+    def getSceneScale(self):
+        return self.scene_params.SceneScale
 
     def getSceneTransform(self):
         """
@@ -881,3 +917,79 @@ class VolumeData:
         """ Returns the transform defined at export time (used for DTU). """
         return np.array(self.scene_params.ScaleMatrix, dtype=np.float32).T
 
+    def volumeRendering(self,
+        width, height,
+        K: wp.vec4,
+        R: wp.mat33f,
+        T: wp.vec3,
+        distortion: wp.vec4,
+        voxels: NDArray,
+        color_correction_camera=-1,
+        LOD=0,
+        undistort=True):
+        """
+        Renders an image by marching in the volume.
+        K: Tuple (fx, fy, cx, cy)
+        R: camera rotation matrix
+        T: camera translation vector
+        distortion: Tuple (k1, k2, 0, 0) if the distortion model is opencv, or (k1, k2, cx_dist, cy_dist) if the distortion model is 4dviews.
+        voxels: per-voxel colors as predicted by the "predictColors" function. The 4th component contains the tsdf.
+        color_correction_camera: Index the camera to be used for color correction.
+        LOD: render an image at a lower resolution corresponding to the given LOD.
+        """
+
+        S2 = self.getSceneScale()
+        T2 = self.getSceneTranslation()
+        R2 = self.getSceneRotation()
+
+        T = (T + R.dot(T2)) / S2
+        R = R @ R2
+
+        density = self.scene_params.densities[self.scene_params.currentLOD]
+        MIN_STEP_SIZE = self.scene_params.step_size
+        MAX_STEP_SIZE = 0.85
+        TransmittanceStep = 0.2
+        TSDFInverseSlope = 4.0
+        min_transmittance = 1.0E-3
+
+        width = width // int(2**LOD)
+        height = height // int(2**LOD)
+
+        num_pixel_tiles = ((width + 7) // 8) * ((height + 7) // 8)
+        image_out = torch.zeros((height, width, 4), dtype=torch.float32, device=DEVICE, requires_grad=False)
+
+        with wp.ScopedTimer("volumeRendering_kernel", synchronize=True):
+            wp.launch(kernel=volumeRendering_kernel, dim=num_pixel_tiles * 64, block_dim=64, 
+                inputs=[
+                    K, R, T, LOD,
+                    self.encodingData.PROJECTION_MODEL,
+                    distortion,
+                    undistort,
+                    self.scene_params.minCorner,
+                    self.voxelSize,
+                    self.voxels_per_side,
+                    min_transmittance,
+                    density,
+                    TSDFInverseSlope,
+                    MIN_STEP_SIZE,
+                    MAX_STEP_SIZE,
+                    TransmittanceStep,
+                    voxels,
+                    self.levels[0].occupancy,
+                    self.levels[1].occupancy,
+                    self.levels[0].compressedOccupancy,
+                    self.levels[1].compressedOccupancy,
+                    self.compressedOccupancyInterpolation,
+                    self.neighbors1,
+                    self.neighbors2,
+                    image_out
+                    ], record_tape=False)
+            
+        if color_correction_camera >= 0:
+            curve = self.color_correction_curves[color_correction_camera]
+
+            with wp.ScopedTimer("colorCorrection_kernel", synchronize=True):
+                wp.launch(kernel=colorCorrection_kernel, dim=num_pixel_tiles * 64, block_dim=64, 
+                    inputs=[curve, image_out], record_tape=False)
+
+        return image_out
