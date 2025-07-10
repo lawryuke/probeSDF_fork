@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="ProbeSDF: Light Field Probes For Neural Surface Reconstruction">
+  <meta name="keywords" content="NeRF, multi-view, 3D, reconstruction">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProbeSDF: Light Field Probes For Neural Surface Reconstruction</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!--
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://keunhong.com">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://hypernerf.github.io">
+            HyperNeRF
+          </a>
+          <a class="navbar-item" href="https://nerfies.github.io">
+            Nerfies
+          </a>
+          <a class="navbar-item" href="https://latentfusion.github.io">
+            LatentFusion
+          </a>
+          <a class="navbar-item" href="https://photoshape.github.io">
+            PhotoShape
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</nav>
+-->
+
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">ProbeSDF: Light Field Probes For Neural Surface Reconstruction</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://sites.google.com/view/briactoussaint">Briac Toussaint</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://diegothomas.github.io/DigitalHumans-lab/">Diego Thomas</a><sup>2</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://morpheo.inrialpes.fr/~franco/">Jean-Sébastien Franco</a><sup>1</sup>,
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Centre Inria de l’Université Grenoble Alpes</span>
+            <span class="author-block"><sup>2</sup>Kyushu University</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2412.10084"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- <span class="link-block">
+                <a href=""
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span> -->
+              <!-- Video Link. -->
+              <span class="link-block">
+                <a href="https://drive.google.com/file/d/1ySb8WxDWyQ-SQVPPGhFut_79QaWcwNg1/view?usp=sharing"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Poster</span>
+                </a>
+              </span>
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://gitlab.inria.fr/projects-morpheo/ProbeSDF"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+
+
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <figure>
+          <img src="./static/images/teaser.jpg">
+          <figcaption>Fig.1 - Inference pipeline summary. </figcaption>
+        </figure>
+        <div class="content has-text-justified">
+          <p>
+            <b>TLDR:</b> We design a new appearance model for implicit surface reconstruction from multi-view images.
+            We combine high-resolution spatial features and lower resolution angular features for improved reconstruction quality, training and inference speed. 
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser"></section>
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <iframe style="border:1;display:block;margin:auto" width="853" height="480" src="https://www.youtube-nocookie.com/embed/jgeUsG_sjPM" title="CVPR 2025 TeaserVideo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <h2 class="subtitle has-text-centered">
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            SDF-based differential rendering frameworks have achieved 
+            state-of-the-art multiview 3D shape reconstruction. 
+            In this work, we re-examine this family of approaches by 
+            minimally reformulating its core appearance model in a way 
+            that simultaneously yields faster computation and increased 
+            performance. 
+            To this goal, we exhibit a physically-inspired minimal 
+            radiance parametrization decoupling angular and spatial 
+            contributions, by encoding them with a small number of 
+            features stored in two respective volumetric grids of 
+            different resolutions. 
+            Requiring as little as four parameters per voxel, 
+            and a tiny MLP call inside a single fully fused kernel, 
+            our approach allows to enhance performance with both 
+            surface and image (PSNR) metrics, 
+            while providing a significant training speedup and 
+            real-time rendering. 
+            We show this performance to be consistently 
+            achieved on real data over two widely different and 
+            popular application fields, generic object and human 
+            subject shape reconstruction, using four representative 
+            and challenging datasets.</p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <!-- Overview -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Overview</h2>
+
+        <figure style="width:100%;">
+          <img src="./static/images/overview.svg" width="100%">
+          <figcaption>Fig.2 - Appearance parametrization.</figcaption>
+        </figure>
+        
+        <div class="content has-text-justified">
+          <p>
+            Our scene representation is based on a sparse framework and an efficient neural inference pipeline. Refer to our previous work <a href="https://projects-morpheo.gitlabpages.inria.fr/millimetrichumans/">MillimetricHumans</a> for details. 
+          </p>
+          <p>Here, we rely on two type of voxels to encode scene components.
+            The fine voxels, shown as a red cube in the image above, 
+            contain a single signed distance value and represent the geometry. 
+            Normal vectors can be computed with simple finite differences.
+          </p>
+          <p>
+            A coarse voxel is shown in wireframe in the picture above, surrounding a fine voxel. 
+            The coarse voxels are 16 times bigger than the fine voxels.
+            Each one stores 8 probes at its corners and 3 orthogonal planes of features with 16² resolution.
+            The probes represent the incoming light - projected on a spherical harmonic (SH) basis - also in the form of abstract features.
+            Angular features are obtained interpolating and evaluating the SH probes with the reflected vector r, at the location of the fine voxels.
+            Spatial features are recovered by expanding the triplane representation.
+          </p>
+          <p>
+            Finally, a small neural network decodes these inputs, along with an embedding of the incidence angle, 
+            into a per-voxel color triplet. We use an MLP with 32 neurons and 2 hidden layers.
+          </p>
+          <p>
+            We observe the following benefits:
+          </p>
+          <ul>
+            <li>We can scale to high resolutions since our proposed representation is highly compact. For instance, we find that 4D feature vectors are enough in most cases.</li>
+            <li>The neural network can become smaller as it no longer stores the radiance field but simply decodes it from spatial and angular inputs. 
+              Consequently, we can render the scene in real-time at hundreds of frames per second.</li>
+            <li>We reconstruct reflective objects more accurately than previous works, thanks to our physically-inspired appearance model.</li>
+          </ul> 
+        </div>
+
+      </div>
+    </div>
+    <!--/ Overview -->
+
+    <!-- Results -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results</h2>
+
+          <div class="content has-text-justified">
+            We evaluate our approach on the <a href="https://actors-hq.com/">ActorsHQ</a> dataset. 
+            We take as input the 160 images at 12Mpx resolution and train for approximately 4 minutes. 
+            Each voxel has a side length of 0.6mm, which allows to capture fine-scale fabric patterns. 
+          </div>
+
+
+          <figure>
+          <img src="./static/images/actorshq_qualitative_comp1.svg" width="100%">
+          <img src="./static/images/actorshq_qualitative_comp2.svg" width="100%">
+          <img src="./static/images/actorshq_qualitative_comp3.svg" width="100%">
+          <figcaption>Fig.3 - Qualitative comparison of rendered images. </figcaption>
+          </figure>
+
+          <figure>
+          <img src="./static/images/A1S1_geom.svg" width="100%">
+          <img src="./static/images/A2S1_geom.svg" width="100%">
+          <img src="./static/images/A3S1_geom.svg" width="100%">
+          <img src="./static/images/A6S2_geom.svg" width="100%">
+          <figcaption>Fig.4 - Qualitative comparison of recovered meshes. </figcaption>
+          </figure>
+
+          <div class="content has-text-justified" style="margin-top: 5em;">
+            We present a qualitative comparison of the recovered geometry on challenging examples of the 
+            <a href="https://roboimagedata.compute.dtu.dk/?page_id=36">DTU</a> dataset in Fig. 5.
+            Our approach performs favorably even with reflective materials (the tuna can of scan 97, the shiny apples of scan 63).
+          </div>
+
+          <figure style="width:100%;">
+          <img src="./static/images/DTU_geom_comp.svg" width="100%">
+          <figcaption>Fig.5 - Challenging examples of the DTU dataset. </figcaption>
+          </figure>
+
+        </div>
+      </div>
+    </div>
+    <!--/ Results -->
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <!--
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Related Links</h2>
+
+        <div class="content has-text-justified">
+          <p>
+            The multiview data used for the human reconstruction examples presented here is from the <a href="https://kinovis.inria.fr/4dhumanoutfit/">4DHumanOutfit</a> dataset.
+          </p>
+        </div>
+      </div>
+    </div>
+     Concurrent Work. -->
+
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <p>
+      If you find our work useful, consider citing:
+    </p>
+    <pre><code>@inproceedings{toussaint2025probesdf,
+      title={ProbeSDF: Light Field Probes For Neural Surface Reconstruction},
+      author={Toussaint, Briac and Thomas, Diego and Franco, Jean-S{\'e}bastien},
+      booktitle={Proceedings of the Computer Vision and Pattern Recognition Conference},
+      pages={11026--11035},
+      year={2025}
+    }
+    </code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is based on the <a href="https://github.com/nerfies/nerfies.github.io">nerfies template</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+</body>
+</html>
