@@ -234,9 +234,9 @@
           <p>
             Our scene representation is based on a sparse framework and an efficient neural inference pipeline. Refer to our previous work <a href="https://projects-morpheo.gitlabpages.inria.fr/millimetrichumans/">MillimetricHumans</a> for details. 
           </p>
-          <p>Here, we rely on two type of voxels to encode scene components.
+          <p>Here, we rely on two types of voxels to encode scene components.
             The fine voxels, shown as a red cube in the image above, 
-            contain a single signed distance value and represent the geometry. 
+            contain a single signed-distance value and represent the geometry. 
             Normal vectors can be computed with simple finite differences.
           </p>
           <p>
@@ -244,7 +244,7 @@
             The coarse voxels are 16 times bigger than the fine voxels.
             Each one stores 8 probes at its corners and 3 orthogonal planes of features with 16² resolution.
             The probes represent the incoming light - projected on a spherical harmonic (SH) basis - also in the form of abstract features.
-            Angular features are obtained interpolating and evaluating the SH probes with the reflected vector r, at the location of the fine voxels.
+            Angular features are obtained by interpolating and evaluating the SH probes with the reflected vector r, at the location of the fine voxels.
             Spatial features are recovered by expanding the triplane representation.
           </p>
           <p>
@@ -255,7 +255,7 @@
             We observe the following benefits:
           </p>
           <ul>
-            <li>We can scale to high resolutions since our proposed representation is highly compact. For instance, we find that 4D feature vectors are enough in most cases.</li>
+            <li>We can scale to high resolutions since our proposed representation is highly compact.</li>
             <li>The neural network can become smaller as it no longer stores the radiance field but simply decodes it from spatial and angular inputs. 
               Consequently, we can render the scene in real-time at hundreds of frames per second.</li>
             <li>We reconstruct reflective objects more accurately than previous works, thanks to our physically-inspired appearance model.</li>
@@ -274,9 +274,8 @@
           <div class="content has-text-justified">
             We evaluate our approach on the <a href="https://actors-hq.com/">ActorsHQ</a> dataset. 
             We take as input the 160 images at 12Mpx resolution and train for approximately 4 minutes. 
-            Each voxel has a side length of 0.6mm, which allows to capture fine-scale fabric patterns. 
+            Each fine voxel has a side length of 0.6mm, which allows to capture small-scale fabric patterns. 
           </div>
-
 
           <figure>
           <img src="./static/images/actorshq_qualitative_comp1.svg" width="100%">
