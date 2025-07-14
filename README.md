@@ -6,15 +6,16 @@
 Welcome to the repository for our paper called "ProbeSDF", available [here](http://arxiv.org/abs/2412.10084).
 Please cite our work if you find it useful:
 
-> @misc{toussaint2024probesdf,  
-> title={ProbeSDF: Light Field Probes for Neural Surface Reconstruction},  
-> author={Briac Toussaint and Diego Thomas and Jean-Sébastien Franco},  
-> year={2024},  
-> eprint={2412.10084},  
-> archivePrefix={arXiv},  
-> primaryClass={cs.CV},  
-> url={https://arxiv.org/abs/2412.10084},  
+> @inproceedings{toussaint2025probesdf,
+> title={ProbeSDF: Light Field Probes For Neural Surface Reconstruction},
+> author={Toussaint, Briac and Thomas, Diego and Franco, Jean-S{\'e}bastien},
+> booktitle={Proceedings of the Computer Vision and Pattern Recognition Conference},
+> pages={11026--11035},
+> year={2025}
 > }
+
+The project page is here: [https://projects-morpheo.gitlabpages.inria.fr/ProbeSDF/](https://projects-morpheo.gitlabpages.inria.fr/ProbeSDF/)
+
 
 # License
 
