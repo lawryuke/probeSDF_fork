@@ -19,10 +19,6 @@
 #ifndef COMMON_HANDLETYPES_H_
 #define COMMON_HANDLETYPES_H_
 
-#ifdef __cplusplus
-#include <cstdint>
-#endif
-
 struct texture_handle{
 	uint64_t tex;
 	uint64_t img;
