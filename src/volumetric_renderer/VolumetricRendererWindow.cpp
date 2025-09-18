@@ -413,17 +413,18 @@ void VolumetricRendererWindow::mainloop(int argc, char* argv[]) {
 
 		if(ImGui::Button("Load")){
             const std::string filename = std::filesystem::path(params.getString("VolumetricFile")).filename().string();
-            const int timestamp = 0;
             std::regex regex("vol_([0-9]+)\\.zip");
             std::smatch m;
             std::regex_match(filename, m, regex);
-            if(m.begin() == m.end()){
-                std::cout <<"Error, the file " <<filename <<" does not respect the naming convention " <<"vol_([0-9]+)\\.zip" <<std::endl;
-            }else{
-                int time_stamp = std::atoi(m[1].str().c_str());
-                volRenderer.load(params.getString("VolumetricFile"), params.getString("ScheduleFile"), time_stamp);
-                volRenderer.setSelectedTimeStamp(time_stamp);
+
+			int time_stamp = 0;
+            if(m.begin() != m.end()){
+				time_stamp = std::atoi(m[1].str().c_str());
+			}else{
+				std::cout <<"Warning: the file " <<filename <<" does not respect the naming convention " <<"vol_([0-9]+)\\.zip" <<std::endl;
             }
+			volRenderer.load(params.getString("VolumetricFile"), params.getString("ScheduleFile"), time_stamp);
+			volRenderer.setSelectedTimeStamp(time_stamp);
 		}
 
 		camera.updateView(w, guisHovered, (float)scroll);
