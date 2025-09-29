@@ -123,6 +123,7 @@ Or use the gui to run one reconstruction at a time. You can run the reconstructi
 
 Download the BMVS preprocessed dataset from neus' project page [here](https://github.com/Totoro97/NeuS?tab=readme-ov-file).
 The ground truth meshes can be downloaded from the dataset's project page [here](https://github.com/YoYo000/BlendedMVS).
+Alternatively, we repackaged the meshes in a more convenient form (see [here](https://drive.google.com/file/d/1k6TrFiLBp8dWg2E8ur6KbL6R04tNd4Ln/view?usp=sharing)) since the original meshes are separated in multiple parts.
 Generate the configuration files with:
 > python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS/
 
