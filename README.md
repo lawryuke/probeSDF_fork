@@ -25,6 +25,15 @@ This code is subject to a non-commerical [license](LICENSE.md).
 
 Issues, questions or suggestions can be posted on [this github repository](https://github.com/btoussai/ProbeSDF).
 
+# Pre-trained data
+
+Pre-trained scenes, meshes and images can be downloaded [here](https://entrepot.recherche.data.gouv.fr/dataset.xhtml?persistentId=doi:10.57745/YTQ9V0).
+You will find:
+- Volumetric data, that can be visualized with the volumetric renderer or opened with the python Warp code (see below).
+- Meshes reconstructed by our method, Voxurf, NeuS2, 2DGS and more, on all the tested datasets.
+- Images rendered from all the input viewpoints by the tested baselines, on the tested datasets.
+
+
 # Installation Requirements
 
 - Nvidia GPU Series 3000 or 4000 (compute capability 8.6)
