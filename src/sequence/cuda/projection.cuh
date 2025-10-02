@@ -61,10 +61,9 @@ __device__ inline float2 toNDC(
                 float ru = rd;
                 for(int i=0; i<10; i++){//Newton's method
                     float ru2 = ru*ru;
-                    float ru3 = ru*ru2;
                     float ru4 = ru2*ru2;
                     float f = ru * (1.0f + k1*ru2 + k2*ru4) - rd;
-                    float fprime = 1.0f + 3.0f*k1*ru2 + 4.0f*k2*ru3;
+                    float fprime = 1.0f + ru2 * (3.0f * k1 + ru2 * 5.0f * k2);
                     ru -= f / fprime;
                 }
 
