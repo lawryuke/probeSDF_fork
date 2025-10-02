@@ -1829,11 +1829,11 @@ __device__ void update_coeff(T& value, T& grad,
                         const float2 biasCorrections,
                         float lr){
     grad *= perBatchData.InvCamsInBatch;
-    auto new_adam1 = lerp(grad, adam1, beta.x);
-    auto new_adam2 = sqrtf(lerp(grad*grad, adam2*adam2, beta.y));
+    auto new_adam1 = custom_math::lerp(grad, adam1, beta.x);
+    auto new_adam2 = sqrtf(custom_math::lerp(grad*grad, adam2*adam2, beta.y));
 
     if(perBatchData.iteration < 50){
-        lr *= lerp(0.1f, 1.0f, float(perBatchData.iteration) / 50);
+        lr *= custom_math::lerp(0.1f, 1.0f, float(perBatchData.iteration) / 50);
     }
 
     auto dv = lr * biasCorrections.x * new_adam1

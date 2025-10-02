@@ -1537,12 +1537,12 @@ __global__ void kernel_mlp_backward(const Cuda_PerBatchInputData perBatchData, c
 __device__ inline void update_mlp_coeff(const Cuda_PerBatchInputData& perBatchData, float& value, float& grad, float& adam1, float& adam2){
     grad *= perBatchData.InvCamsInBatch;
 
-    float new_adam1 = lerp(grad, adam1, perBatchData.MLPbeta.x);
-    float new_adam2 = sqrt(lerp(grad*grad, adam2*adam2, perBatchData.MLPbeta.y));
+    float new_adam1 = custom_math::lerp(grad, adam1, perBatchData.MLPbeta.x);
+    float new_adam2 = sqrt(custom_math::lerp(grad*grad, adam2*adam2, perBatchData.MLPbeta.y));
 
     float lr = perBatchData.MLPLearningRate;
     if(perBatchData.iteration < 50){
-        lr *= lerp(0.1f, 1.0f, float(perBatchData.iteration) / 50);
+        lr *= custom_math::lerp(0.1f, 1.0f, float(perBatchData.iteration) / 50);
     }
 
     float dv = lr * perBatchData.MLPBiasCorrections.x * new_adam1

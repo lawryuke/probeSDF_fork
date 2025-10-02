@@ -151,8 +151,8 @@ __global__ void updateBackgroundShadowMaps(Color_Correction::BackgroundShadowMap
     float g = bg_struct.shadowmap_grad[wind2D(pix, bg_struct.width)];
     float2 adam12 = read_float2_from_surface(bg_struct.shadowmap_adam, pix);
 
-    float adam1 = lerp(g, adam12.x, perBatchData.MLPbeta.x);
-    float adam2 = sqrtf(lerp(g * g, adam12.y * adam12.y, perBatchData.MLPbeta.y));
+    float adam1 = custom_math::lerp(g, adam12.x, perBatchData.MLPbeta.x);
+    float adam2 = sqrtf(custom_math::lerp(g * g, adam12.y * adam12.y, perBatchData.MLPbeta.y));
     const float dv = perBatchData.MLPLearningRate * perBatchData.MLPBiasCorrections.x * adam1 /
                      sqrtf(perBatchData.MLPBiasCorrections.y * adam2 * adam2 + 1.0E-7f);
     const float clip = 0.005f;
@@ -185,8 +185,8 @@ __global__ void __launch_bounds__(CURVE_POINTS) update(
         float& adam1 = code.code_adam_g1[threadIdx.x + 32*i];
         float& adam2 = code.code_adam_g2[threadIdx.x + 32*i];
 
-        adam1 = lerp(g, adam1, perBatchData.MLPbeta.x);
-        adam2 = sqrtf(lerp(g * g, adam2 * adam2, perBatchData.MLPbeta.y));
+        adam1 = custom_math::lerp(g, adam1, perBatchData.MLPbeta.x);
+        adam2 = sqrtf(custom_math::lerp(g * g, adam2 * adam2, perBatchData.MLPbeta.y));
         const float dv = perBatchData.MLPLearningRate * perBatchData.MLPBiasCorrections.x * adam1 /
              sqrtf(perBatchData.MLPBiasCorrections.y * adam2 * adam2 + 1.0E-7f);
         v = v - clamp(dv, -clip, +clip);
@@ -218,8 +218,8 @@ __global__ void __launch_bounds__(CURVE_POINTS) update(
     convolved_grad = convolve_curve(grad);
     float3 g = convolved_grad + 2.0 * (value - convolved_value) * perBatchData.ColorCorrectSmoothnessReg;
 
-    float3 new_adam1 = lerp(g, adam1, perBatchData.MLPbeta.x);
-    float3 new_adam2 = sqrtf(lerp(g * g, adam2 * adam2, perBatchData.MLPbeta.y));
+    float3 new_adam1 = custom_math::lerp(g, adam1, perBatchData.MLPbeta.x);
+    float3 new_adam2 = sqrtf(custom_math::lerp(g * g, adam2 * adam2, perBatchData.MLPbeta.y));
     float3 dv = perBatchData.MLPLearningRate * perBatchData.MLPBiasCorrections.x * new_adam1 /
                sqrtf(perBatchData.MLPBiasCorrections.y * new_adam2 * new_adam2 + 1.0E-7f);
 
