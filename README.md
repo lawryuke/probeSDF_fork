@@ -33,6 +33,9 @@ You will find:
 - Meshes reconstructed by our method, Voxurf, NeuS2, 2DGS and more, on all the tested datasets.
 - Images rendered from all the input viewpoints by the tested baselines, on the tested datasets.
 
+# Fully-fused MLP
+
+Pytorch bindings for our fully-fused MLP implementation are available [here](https://gitlab.inria.fr/projects-morpheo/fusedmlp).
 
 # Installation Requirements
 
@@ -266,4 +269,5 @@ The shaders use syntax hacks so that they can be edited with a c++ editor, they 
 
 # Changelog
 
+- 12/11/2025 Added link to fused MLP pytorch bindings
 - 16/12/2024 Initial release.
