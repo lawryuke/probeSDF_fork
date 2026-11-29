@@ -37,6 +37,10 @@ You will find:
 
 Pytorch bindings for our fully-fused MLP implementation are available [here](https://gitlab.inria.fr/projects-morpheo/fusedmlp).
 
+## Video capture app
+
+The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
+
 # Installation Requirements
 
 - Nvidia GPU Series 3000 or 4000 (compute capability 8.6)

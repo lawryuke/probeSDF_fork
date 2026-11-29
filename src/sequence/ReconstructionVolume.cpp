@@ -798,13 +798,10 @@ std::function<void()> ReconstructionVolume::exportMeshTo(const std::string& path
 			//use miniply
 			std::string fullpath = path + ".ply";
 
-			std::filebuf fb_binary;
-			fb_binary.open(fullpath, std::ios::out | std::ios::binary);
-			std::ostream outstream_binary(&fb_binary);
-			if (outstream_binary.fail()) throw std::runtime_error("failed to open " + fullpath);
-
-
-			f.write(outstream_binary, true);
+			std::ofstream output(fullpath, std::ios::binary);
+			output.exceptions(std::ios::failbit | std::ios::badbit);
+			f.write(output, true);
+			output.close();
 
 			std::cout << "Finished exporting " <<fullpath << std::endl;
 

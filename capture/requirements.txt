@@ -1,0 +1,10 @@
+Flask>=3.1,<4
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<5
+pycolmap==3.13.0
+trimesh>=4.5,<5
+scipy>=1.11,<2
+texttable==1.7.0
+latextable==1.0.1
+waitress>=3,<4
+fast-simplification>=0.1.10,<0.2

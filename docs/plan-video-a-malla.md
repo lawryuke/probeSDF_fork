@@ -4,7 +4,7 @@
 
 Una persona graba un objeto rígido desde Android o PC, sube el video y recibe un modelo que puede girar en un visor React. Durante la reconstrucción puede ver una primera superficie y observar cómo gana detalle. El servicio entrega una malla PLY de máxima resolución y una versión GLB con color por vértice para el visor. La escala se presenta como relativa salvo que la captura incluya una medida conocida. Las caras que permanecen ocultas durante toda la grabación quedan fuera de la cobertura verificable.
 
-El primer despliegue propuesto es una aplicación web React, un servidor Linux y un proceso de reconstrucción en la RTX 4060 ya probada. La prueba DTU 63 confirma el tramo desde escena calibrada hasta malla. Quedan por implementar y validar la captura web, la calibración de video propio, las máscaras, el conversor de escena y la entrega al visor. Para ofrecer un servicio comercial hay que resolver los derechos de uso del motor o elegir otro con licencia adecuada. [Licencia de ProbeSDF](../LICENSE.md)
+El primer despliegue propuesto es una aplicación web React, un servidor Linux y un proceso de reconstrucción en la RTX 4060 ya probada. La prueba DTU 63 confirma el tramo desde escena calibrada hasta malla. La implementación local incluye captura web, calibración, revisión de máscaras, conversión de escena y entrega al visor. El recorrido de software se prueba con un video formado a partir de DTU. La evaluación física con teléfonos y objetos propios queda para el piloto. [Arranque y uso del estudio](../capture/README.md) Para ofrecer un servicio comercial hay que resolver los derechos de uso del motor o elegir otro con licencia adecuada. [Licencia de ProbeSDF](../LICENSE.md)
 
 ## Experiencia de grabación
 

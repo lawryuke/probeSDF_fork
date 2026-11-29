@@ -1,0 +1,227 @@
+{
+    "num_lods": 5,
+    "LOD4": {
+        "LearningRate": [
+            0.025,
+            0.01
+        ],
+        "Beta1": 0.9,
+        "Beta2": 0.995,
+        "MLPLearningRate": 0.01,
+        "MLPbeta1": 0.9,
+        "MLPbeta2": 0.995,
+        "PhotometricLossWeight": 40.0,
+        "PhotometricLossEpsilon": 0.01,
+        "EikonalReg": [
+            1.0,
+            0.1,
+            0.1
+        ],
+        "TSDFSmoothingReg": [
+            2.0,
+            0.2,
+            0.2
+        ],
+        "FeaturesLaplacianReg": [
+            0.5,
+            0.05,
+            0.05
+        ],
+        "ColorSmoothingReg": 0.0,
+        "SmoothNormalReg": [
+            0.5,
+            0.05,
+            0.05
+        ],
+        "AngularFeaturesSpatialSmoothness": [
+            2.0,
+            0.2,
+            0.2
+        ],
+        "AngularFeaturesAngularSmoothness": 2.0,
+        "EnvmapSmoothness": 0.0,
+        "EnvmapEikonal": 0.0,
+        "ColorCorrectSmoothnessReg": 10.0,
+        "MaskReg": 0.0,
+        "MaskCarvingReg": 0.25,
+        "NonStickReg": 0.0,
+        "BinarizationReg2D": 0.0,
+        "BinarizationReg3D": 0.0,
+        "batch_size": 8,
+        "iterations": 3000,
+        "density": [
+            5.0,
+            15.0
+        ],
+        "GaussianSigma": [
+            2.0,
+            0.8
+        ],
+        "TSDFInverseSlope": 4.0,
+        "MinStepSize": 0.2,
+        "MaxStepSize": 0.85,
+        "TransmittanceStep": 0.1,
+        "AllocationLimit": 2.0,
+        "OutsideMaskLossWeight": 1.0
+    },
+    "LOD3": {
+        "LearningRate": [
+            0.025,
+            0.01
+        ],
+        "MLPLearningRate": 0.01,
+        "TSDFSmoothingReg": [
+            0.4,
+            0.2
+        ],
+        "EikonalReg": [
+            0.2,
+            0.1
+        ],
+        "FeaturesLaplacianReg": [
+            0.1,
+            0.05
+        ],
+        "SmoothNormalReg": [
+            0.1,
+            0.05
+        ],
+        "ColorSmoothingReg": 0.0,
+        "AngularFeaturesSpatialSmoothness": [
+            0.4,
+            0.2
+        ],
+        "AngularFeaturesAngularSmoothness": 2.0,
+        "batch_size": 8,
+        "iterations": 3000,
+        "density": [
+            7.5,
+            15.0
+        ],
+        "GaussianSigma": [
+            2.0,
+            0.8
+        ],
+        "ColorCorrectSmoothnessReg": 4.0
+    },
+    "LOD2": {
+        "LearningRate": [
+            0.025,
+            0.01
+        ],
+        "MLPLearningRate": 0.01,
+        "TSDFSmoothingReg": [
+            0.4,
+            0.2
+        ],
+        "EikonalReg": [
+            0.2,
+            0.1
+        ],
+        "FeaturesLaplacianReg": [
+            0.1,
+            0.05
+        ],
+        "SmoothNormalReg": [
+            0.1,
+            0.05
+        ],
+        "ColorSmoothingReg": 0.0,
+        "AngularFeaturesSpatialSmoothness": [
+            0.4,
+            0.2
+        ],
+        "AngularFeaturesAngularSmoothness": 3.0,
+        "batch_size": 8,
+        "iterations": 3000,
+        "density": [
+            7.5,
+            20.0
+        ],
+        "GaussianSigma": [
+            2.0,
+            0.8
+        ]
+    },
+    "LOD1": {
+        "LearningRate": [
+            0.025,
+            0.01
+        ],
+        "MLPLearningRate": 0.01,
+        "TSDFSmoothingReg": [
+            0.4,
+            0.2
+        ],
+        "EikonalReg": [
+            0.2,
+            0.1
+        ],
+        "FeaturesLaplacianReg": [
+            0.1,
+            0.05
+        ],
+        "SmoothNormalReg": [
+            0.1,
+            0.05
+        ],
+        "ColorSmoothingReg": 0.0,
+        "AngularFeaturesSpatialSmoothness": [
+            0.4,
+            0.2
+        ],
+        "AngularFeaturesAngularSmoothness": 4.0,
+        "batch_size": 8,
+        "iterations": 1000,
+        "density": [
+            10.0,
+            20.0
+        ],
+        "GaussianSigma": [
+            2.0,
+            0.8
+        ]
+    },
+    "LOD0": {
+        "LearningRate": [
+            0.01,
+            0.001
+        ],
+        "MLPLearningRate": [
+            0.01,
+            0.001
+        ],
+        "TSDFSmoothingReg": [
+            0.4,
+            0.2
+        ],
+        "EikonalReg": [
+            0.2,
+            0.1
+        ],
+        "FeaturesLaplacianReg": [
+            0.1,
+            0.05
+        ],
+        "SmoothNormalReg": [
+            0.1,
+            0.05
+        ],
+        "ColorSmoothingReg": 0.0,
+        "AngularFeaturesSpatialSmoothness": [
+            0.4,
+            0.2
+        ],
+        "AngularFeaturesAngularSmoothness": 4.0,
+        "batch_size": 4,
+        "iterations": 500,
+        "density": [
+            10.0,
+            20.0
+        ],
+        "GaussianSigma": [
+            2.0,
+            0.8
+        ]
+    }
+}
