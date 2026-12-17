@@ -1,85 +1,93 @@
+# Escáner 3D de objetos a partir de video
 
-![alt text](readme_images/Teaser.png "Teaser")
+Graba un video alrededor de un objeto con el teléfono o súbelo desde el PC, y el sistema devuelve una malla 3D con color que puedes girar en el navegador y descargar en GLB o PLY.
+
+![Resultado: foto de entrada, geometría reconstruida y malla con color](docs/img/resultado-toro.jpg)
+
+*Torito de cerámica grabado con un teléfono (24 s, 1080p). De izquierda a derecha: fotograma del video, geometría reconstruida y malla con color por vértice, vistas desde la misma cámara. Los fragmentos sueltos alrededor son partes de la mesa que las máscaras automáticas no separaron del objeto.*
 
 > [!NOTE]
-> **This is an unofficial fork.** ProbeSDF was created by Briac Toussaint, Diego Thomas and Jean-Sébastien Franco (Inria, Morpheo team). All credit for the method, the paper and the reconstruction engine goes to them. The original repository is [gitlab.inria.fr/projects-morpheo/ProbeSDF](https://gitlab.inria.fr/projects-morpheo/ProbeSDF) (mirror: [github.com/btoussai/ProbeSDF](https://github.com/btoussai/ProbeSDF)).
+> Este repositorio es un fork no oficial de **ProbeSDF**, creado por Briac Toussaint, Diego Thomas y Jean-Sébastien Franco (Inria, equipo Morpheo). El método, el artículo y el motor de reconstrucción son obra suya: [repositorio original](https://gitlab.inria.fr/projects-morpheo/ProbeSDF) · [artículo](http://arxiv.org/abs/2412.10084) · [página del proyecto](https://projects-morpheo.gitlabpages.inria.fr/ProbeSDF/).
 >
-> This fork only adds a [video capture app](#video-capture-app-added-in-this-fork) that turns a phone video into a mesh using the original engine, plus a small change in `src/sequence/ReconstructionVolume.cpp` so the engine reports each mesh once it is written. In the rest of this README, "our" and "we" refer to the original authors. Please report engine issues upstream, and cite the original paper below.
+> Este fork añade la aplicación de captura (`capture/`), que convierte un video en una escena para el motor, y un cambio pequeño en `src/sequence/ReconstructionVolume.cpp` para que el motor avise cuando termina de escribir cada malla.
 
-# Project
+## Técnica de escaneo
 
-Welcome to the repository for our paper called "ProbeSDF", available [here](http://arxiv.org/abs/2412.10084).
-Please cite our work if you find it useful:
+El sistema combina **fotogrametría** para estimar las cámaras con **reconstrucción neuronal de superficies** basada en un SDF (función de distancia con signo).
 
-> @inproceedings{toussaint2025probesdf,
-> title={ProbeSDF: Light Field Probes For Neural Surface Reconstruction},
-> author={Toussaint, Briac and Thomas, Diego and Franco, Jean-S{\'e}bastien},
-> booktitle={Proceedings of the Computer Vision and Pattern Recognition Conference},
-> pages={11026--11035},
-> year={2025}
-> }
+```
+Video → fotogramas nítidos → COLMAP (poses de cámara) → máscaras del objeto
+      → revisión del usuario → ProbeSDF (SDF optimizado en GPU) → Marching Cubes → malla GLB/PLY
+```
 
-The project page is here: [https://projects-morpheo.gitlabpages.inria.fr/ProbeSDF/](https://projects-morpheo.gitlabpages.inria.fr/ProbeSDF/)
+1. **Selección de vistas.** FFmpeg extrae 4 fotogramas por segundo y el sistema conserva los más nítidos (varianza del Laplaciano), descartando los repetidos.
+2. **Calibración.** COLMAP empareja puntos entre fotogramas y estima la posición y orientación de cada cámara. Después elimina la distorsión de la lente.
+3. **Segmentación.** GrabCut separa el objeto del fondo, con propagación por flujo óptico entre vistas vecinas. El usuario puede corregir las máscaras y la caja del objeto en el navegador.
+4. **Reconstrucción.** ProbeSDF representa el objeto con un SDF en una rejilla dispersa de vóxeles. Renderiza el volumen, lo compara con las fotos y corrige la forma por descenso de gradiente. El color se modela con dos componentes:
+   - *features* espaciales de alta resolución para la textura;
+   - *light field probes* (armónicos esféricos) de baja resolución para la iluminación y los reflejos.
 
+   Un MLP pequeño combina ambos componentes. La optimización va de grueso a fino en 5 niveles de detalle (LOD4 → LOD0).
+5. **Malla.** Marching Cubes extrae la superficie en cada nivel. La aplicación muestra las mallas intermedias mientras el cálculo continúa y, al final, publica un GLB simplificado a 150 000 triángulos con color por vértice.
 
-# License
+La escala del resultado es relativa: sin una medida de referencia en la escena no hay centímetros reales.
 
-This code is subject to a non-commerical [license](LICENSE.md).
+## Hardware requerido
 
-# Issues
-
-Issues, questions or suggestions can be posted on [this github repository](https://github.com/btoussai/ProbeSDF).
-
-# Pre-trained data
-
-Pre-trained scenes, meshes and images can be downloaded [here](https://entrepot.recherche.data.gouv.fr/dataset.xhtml?persistentId=doi:10.57745/YTQ9V0).
-You will find:
-- Volumetric data, that can be visualized with the volumetric renderer or opened with the python Warp code (see below).
-- Meshes reconstructed by our method, Voxurf, NeuS2, 2DGS and more, on all the tested datasets.
-- Images rendered from all the input viewpoints by the tested baselines, on the tested datasets.
-
-# Fully-fused MLP
-
-Pytorch bindings for our fully-fused MLP implementation are available [here](https://gitlab.inria.fr/projects-morpheo/fusedmlp).
-
-## Video capture app (added in this fork)
-
-Not part of the original project. The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Quick start](capture/INICIO.md) · [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
-
-# Installation Requirements
-
-| | Tested in this fork | Tested by the original authors |
+| | Requisito | Probado en este fork |
 |---|---|---|
-| GPU | RTX 4060, 8 GB (compute capability 8.9) | RTX 3060 laptop |
-| OS | Ubuntu 26.04 | Linux, Windows |
-| Compiler | gcc/g++ 13 | gcc 11.4, Visual Studio 2022 |
-| CUDA toolkit | 13.5 | 11.7, 12.6 |
-| CMake | 4.2 | > 3.20 |
+| GPU | NVIDIA serie RTX 3000 o 4000, con al menos 6 GB de VRAM | RTX 4060, 8 GB (compute capability 8.9) |
+| Sistema | Linux para el servidor de reconstrucción | Ubuntu 26.04 |
+| Captura | Teléfono Android o PC con navegador; también se puede subir un archivo de video | Video de teléfono a 1080p |
 
-- An NVIDIA RTX 3000 or 4000 series GPU. The build targets compute capability 8.6 (`CMAKE_CUDA_ARCHITECTURES` in `CMakeLists.txt`); change that value for other GPUs.
-- At least 6 GB of VRAM. DTU uses a bit more than 4 GB.
-- Use a gcc version supported by your CUDA toolkit as the CUDA host compiler.
+El build apunta a la compute capability 8.6 (`CMAKE_CUDA_ARCHITECTURES` en `CMakeLists.txt`). Cámbiala si tu GPU es otra.
 
-### Installation on Linux
+## Software y librerías
 
-The commands below match the setup tested in this fork (gcc 13, CUDA 13.5). Replace the versions and paths with the ones installed on your machine.
+**Motor de reconstrucción (C++/CUDA)**
+- CUDA Toolkit (probado con 13.5), gcc/g++ 13, CMake ≥ 3.20 (probado con 4.2)
+- OpenGL 4.6 con EGL (modo sin pantalla) y shaders GLSL
+- GLFW, Assimp, Eigen y zlib, que descarga `install_script.sh`
+- Incluidas en `src/`: Dear ImGui, ImPlot, glm, glad, tinyply, miniply, TinyXML-2, nlohmann/json, minizip, tinyexr, stb, cnpy, libmorton
 
-1. Install the system packages:
+**Servicio de captura (Python 3.11)**
+- FFmpeg y ffprobe
+- pycolmap 3.13 (COLMAP), OpenCV, NumPy, SciPy, trimesh, fast-simplification
+- Flask y waitress para la API HTTP con eventos en tiempo real (SSE)
+
+**Cliente web**
+- Node 22.12 o posterior, React 19, Three.js y Vite 7
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
+|---|---|
+| `src/` | Motor ProbeSDF: optimización (`sequence/DifferentialRendering.cpp`), rejilla dispersa, Marching Cubes y kernels CUDA (`sequence/cuda/`) |
+| `resources/shaders/` | Compute shaders GLSL del motor |
+| `capture/pipeline.py` | Pipeline de video a malla: fotogramas, COLMAP, máscaras, conversión de escena, ejecución del motor y GLB |
+| `capture/server.py` | API HTTP: subida reanudable, cola de trabajos y eventos de progreso |
+| `capture/web/` | Aplicación React: grabación, revisión de máscaras y visor 3D |
+| `capture/profiles/object.json` | Parámetros de optimización por nivel de detalle |
+| `scripts/` | Scripts del proyecto original para datasets de evaluación (DTU, BlendedMVS…) |
+
+## Instalación en Linux
+
+Ajusta las versiones y rutas a las instaladas en tu equipo.
+
+1. Instala los paquetes del sistema:
 
    ```bash
-   sudo apt-get install -y build-essential cmake git xorg-dev libegl-dev
+   sudo apt-get install -y build-essential cmake git xorg-dev libegl-dev ffmpeg
    ```
 
-2. Clone the repository:
+2. Clona el repositorio:
 
    ```bash
    git clone https://github.com/lawryuke/probeSDF_fork.git ProbeSDF
    cd ProbeSDF
    ```
 
-   The original repository is `https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git`.
-
-3. Set the compiler and CUDA paths. Run these in every new shell before building, or save them in an `.envrc` file if you use [direnv](https://direnv.net/):
+3. Configura el compilador y CUDA. Ejecuta esto en cada terminal nueva antes de compilar, o guárdalo en un archivo `.envrc` si usas [direnv](https://direnv.net/):
 
    ```bash
    export CC=/usr/bin/gcc-13
@@ -89,13 +97,13 @@ The commands below match the setup tested in this fork (gcc 13, CUDA 13.5). Repl
    export LD_LIBRARY_PATH="/usr/local/cuda-13.5/lib64:$LD_LIBRARY_PATH"
    ```
 
-4. Download and build the dependencies (zlib, GLFW, Assimp and Eigen) into `libs_install/`:
+4. Descarga y compila las dependencias (zlib, GLFW, Assimp y Eigen) en `libs_install/`:
 
    ```bash
    ./install_script.sh
    ```
 
-5. Build the programs into `Release/`:
+5. Compila el motor en `Release/`:
 
    ```bash
    cmake -S . -B Release -DCMAKE_BUILD_TYPE=Release \
@@ -104,205 +112,124 @@ The commands below match the setup tested in this fork (gcc 13, CUDA 13.5). Repl
    cmake --build Release --parallel
    ```
 
-   This produces `Release/ProbeSDF` (GUI), `Release/Headless`, `Release/VolumetricRenderer` and the other tools. If the build runs out of RAM, lower the job count, for example `--parallel 2`.
+   Se generan `Release/ProbeSDF` (interfaz gráfica), `Release/Headless` (sin pantalla) y `Release/VolumetricRenderer`. Si la compilación se queda sin RAM, reduce los procesos, por ejemplo con `--parallel 2`.
 
-6. For the video capture app, continue with [capture/INICIO.md](capture/INICIO.md).
+6. Prepara el servicio de captura (Python con [uv](https://docs.astral.sh/uv/)):
 
-### Installation on Windows
+   ```bash
+   uv venv --python 3.11 capture/.venv
+   uv pip install --python capture/.venv/bin/python -r capture/requirements.lock
+   ```
 
-These steps come from the original project and have not been tested in this fork. Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
+7. Compila el cliente web:
 
-- Clone the repo:
-> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
-> cd ProbeSDF/
+   ```bash
+   npm --prefix capture/web ci
+   npm --prefix capture/web run build
+   ```
 
-- Run the install script to download and install the required libraries:
-> \$install_dir = (Join-Path \$pwd "/libs\_install")  
-> ./install_script_win.ps1
+   Repite este paso después de cada cambio en `capture/web`.
 
-- Compile the main program:
-> mkdir build  
-> cd build  
-> cmake .. -DCMAKE_PREFIX_PATH="\$install_dir" -DCMAKE_GENERATOR_TOOLSET="cuda=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.6"  
-> cmake --build . --target INSTALL --config Release -j  
-> cd ../
+### Instalación en Windows (solo el motor, sin probar en este fork)
 
-- Copy the dlls in the Release folder:
-> cp ./libs_install/bin/assimp-vc143-mt.dll ./Release/  
-> cp ./libs_install/bin/glfw3.dll ./Release/
+Pasos del proyecto original, para Visual Studio 2022 y CUDA 12.6, desde una *Developer PowerShell*:
 
-For laptops having both integrated and discrete gpus, make sure that the discrete gpu will be selected using the Windows graphics settings panel. 
+```powershell
+git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git
+cd ProbeSDF/
+$install_dir = (Join-Path $pwd "/libs_install")
+./install_script_win.ps1
+mkdir build; cd build
+cmake .. -DCMAKE_PREFIX_PATH="$install_dir" -DCMAKE_GENERATOR_TOOLSET="cuda=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.6"
+cmake --build . --target INSTALL --config Release -j
+cd ../
+cp ./libs_install/bin/assimp-vc143-mt.dll ./Release/
+cp ./libs_install/bin/glfw3.dll ./Release/
+```
 
-### Installing the python environment
+En portátiles con dos GPU, elige la GPU dedicada en la configuración de gráficos de Windows. El servicio de captura requiere Linux.
 
-> conda env create -f ./scripts/environment.yml  
-> conda activate millimetric_humans
+## Ejecución
 
-# Running the reconstruction
+Ejecuta los comandos desde la raíz del repositorio, en dos terminales:
 
-## MVMannequins Dataset
+```bash
+./capture/start.sh            # terminal 1: API y reconstrucción (puerto 8080)
+./capture/start-client.sh     # terminal 2: aplicación web (puerto 5173)
+```
 
-Refer to the instructions given on the [Millimetric Humans](https://gitlab.inria.fr/projects-morpheo/millimetrichumans) webpage.
+Abre http://localhost:5173. Para comprobar que la API responde, abre http://localhost:8080/health.
 
-## DTU Dataset
+**Desde el celular**
+- **Misma Wi-Fi:** arranca el cliente con `CAPTURE_CLIENT_HOST=0.0.0.0 ./capture/start-client.sh` y abre `http://<IP-del-PC>:5173` en Chrome. Ves la IP con `hostname -I`. Por HTTP, el botón de grabar abre la cámara nativa de Android.
+- **Por USB:** ejecuta `adb reverse tcp:5173 tcp:5173` y abre http://localhost:5173 en el teléfono. Así funciona la vista previa de la cámara dentro de la página.
 
-Download the DTU preprocessed dataset from Voxurf's project page [here](https://github.com/wutong16/Voxurf?tab=readme-ov-file).
-Generate the configuration files with:
-> python ./scripts/run_dtu.py ./Release path/to/DTU/
+**PC con GPU y otro equipo por Tailscale**
 
-Run the reconstruction in headless mode on all the examples with:
-> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours
+```bash
+# En el PC con GPU
+CAPTURE_HOST=<IP-TAILSCALE> ./capture/start.sh
+# En el otro equipo (solo necesita Node y el paso 7)
+CAPTURE_API_URL=http://<IP-TAILSCALE>:8080 ./capture/start-client.sh
+```
 
-Or use the gui to run one reconstruction at a time. You can run the reconstruction then evaluate with:
+No expongas la API a Internet: no tiene autenticación. Más opciones en [capture/INICIO.md](capture/INICIO.md); las variables de configuración están en [capture/README.md](capture/README.md) y los endpoints en [capture/API.md](capture/API.md).
 
-> python ./scripts/run_dtu.py ./Release path/to/DTU -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables
+**Solo el motor, sin la aplicación**
 
-## BlendedMVS Dataset
+```bash
+./Release/Headless <ruta>/sceneconfig.txt 0 0     # reconstrucción sin pantalla
+./Release/ProbeSDF                                 # interfaz gráfica
+```
 
-Download the BMVS preprocessed dataset from neus' project page [here](https://github.com/Totoro97/NeuS?tab=readme-ov-file).
-The ground truth meshes can be downloaded from the dataset's project page [here](https://github.com/YoYo000/BlendedMVS).
-Alternatively, we repackaged the meshes in a more convenient form (see [here](https://drive.google.com/file/d/1k6TrFiLBp8dWg2E8ur6KbL6R04tNd4Ln/view?usp=sharing)) since the original meshes are separated in multiple parts.
-Generate the configuration files with:
-> python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS/
+El proceso necesita `params.txt` y `resources/shaders` en su directorio de trabajo. Las mallas se escriben en `<destino>/LOD<n>/mesh_0.ply`. Para generar escenas de DTU, usa `python ./scripts/run_dtu.py ./Release ruta/a/DTU/`, que requiere el entorno de `scripts/environment.yml`.
 
-Run the reconstruction in headless mode on all the examples with:
-> python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS -run_ours
+**Pruebas**
 
-Or use the gui to run one reconstruction at a time. You can run the reconstruction then evaluate with:
+```bash
+(cd capture && .venv/bin/python -m unittest -v test_service)
+```
 
-> python ./scripts/run_BlendedMVS.py ./Release path/to/BMVS/ -run_ours -eval_psnr -eval_chamfer -eval_ours -gen_tables
+## Ejemplo de uso
 
-## ActorsHQ Dataset
+1. Coloca un objeto quieto, con textura visible y buena luz, sobre una superficie fija.
+2. En la aplicación pulsa **Grabar con la cámara** y recorre el objeto despacio durante 20–60 s, en una vuelta completa, subiendo la cámara en algún momento para ver la parte superior. También puedes importar un MP4, MOV o WebM de hasta 150 s y 4K.
+3. Pulsa **Procesar video**. El servidor extrae los fotogramas, calibra las cámaras y calcula las máscaras.
+4. En **Revisar el objeto**, el verde marca el objeto. Corrige con el pincel lo que sobre o falte, revisa que la caja amarilla contenga el objeto y pulsa **Confirmar y reconstruir**.
+5. Mientras el motor optimiza aparecen mallas intermedias (LOD4 y luego LOD2). Al terminar puedes girar el modelo final, mostrar sus triángulos y descargarlo en GLB o PLY.
 
-The dataset can be downloaded using the script provided on the project page [here](https://github.com/synthesiaresearch/humanrf), after requesting access tokens.
-Here we only use the 1000th frame of each actor. Run the following to prepare a subset of the dataset for our method:
+Así fue la ejecución de la imagen superior en la RTX 4060:
 
-> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/to/ActorsHQ_Subset -prepare_files
+| Etapa | Resultado |
+|---|---|
+| Video | 24 s, 1920×1080 |
+| Calibración | 47 de 47 vistas registradas, error de reproyección 0,56 px, 45 s |
+| Segmentación | 16 s |
+| Reconstrucción | 201 s, VRAM máxima medida 2,5 GB |
+| Malla final | 2 381 724 triángulos (GLB simplificado a 150 000) |
 
-Run the reconstruction in headless mode and evaluate on all the examples with:
-> python ./scripts/run_actorshq.py ./Release path/to/ActorsHQ path/to/ActorsHQ_Subset -run_ours -eval_psnr -eval_ours -gen_tables
+La calidad depende sobre todo de las máscaras. En este ejemplo, partes de la mesa quedaron dentro de la máscara y aparecen como fragmentos alrededor del objeto. Corregirlas en el paso 4 las elimina.
 
-## 4D Human Outfit Dataset
+## Imágenes
 
-You can request access to the dataset [here](https://kinovis.inria.fr/4dhumanoutfit/).
-The following command will extract 3 sequences from the dataset to "/local_path/to/4DHO" and then compute the reconstruction on each frame.
+Reconstrucción de la escena DTU 63 con la interfaz gráfica del motor (imagen del proyecto original):
 
-> python ./scripts/run_4dhumanoutfit.py ./Release /path/to/4DHO /local_path/to/4DHO --names-list kim-jea-dance bob-jea-boxe mia-opt-cartwheel
+![Interfaz de reconstrucción de ProbeSDF](readme_images/reconstruction_gui.png)
 
-# Headless reconstruction
+Visión general del método, del artículo original:
 
-The python scripts above will compute the reconstructions using the headless program (i.e. no user interface). 
-On linux, the headless program uses EGL to create an opengl context so that it works even on server GPUs that are not plugged to a screen (or when running the code through ssh).
- Furthermore, the gpu can be selected using the --gpu flag. On Windows, the context will just be created with a hidden window since EGL is not available. Selecting the GPU is not feasible programmatically so you have to do so in the graphics settings panel. 
+![Pipeline de ProbeSDF](readme_images/Teaser.png)
 
-# Using the GUI
+## Licencia y cita
 
-A graphical user interface is provided for convenience. It is particularly useful to visualize the cameras and to make sure that the reference frame is correctly defined. 
-The optimization can be seen in real time which is also useful to quickly finetune hyperparameters.
+El motor ProbeSDF está sujeto a una [licencia no comercial](LICENSE.md). Si usas este trabajo, cita el artículo original:
 
-Using DTU as an example, start by generating the configuration files with:
-> python ./scripts/run_dtu.py ./Release path/to/DTU/
-
-Launch the gui program with:
-> ./Release/ProbeSDF
-
-Go to the scene folder of your choice (here we use dtu_scan63) and drag and drop the file named "scene_config.txt"
-on the "Scene config file" button, then click "Load scene".
-
-![alt text](readme_images/drag_drop.png "drag_drop")
-
-Click "Prepare volume" once, and then "Optimize" to run the reconstruction code.
-![alt text](readme_images/reconstruction_gui.png "reconstruction")
-
-Key bindings:
-
-- "C" to show / hide the mesh colors.
-- "P" to show / hide a planar cut of the volume.
-- "V" to enable / disable volumetric rendering.
-
-Note:
-The state of almost all the user interface (sliders, checkboxes, windows) is saved into the "params.txt" file when the program is closed.
-These parameters are shared with the headless program so be careful to restore this file after experimenting with the sliders.
-The config file and the schedule file of the current scene will also be overwritten when closing the program. 
-
-# Volumetric Renderer
-
-The raw volumetric data will be exported by default, in addition to the colored meshes for each level of detail.
-
-You can visualize the reconstruction afterwards using the volumetric renderer:
-> ./Release/VolumetricRenderer
-
-Drag and drop one of the exported files called "vol_0.zip" on the button "Choose Volumetric File". Do the same with the schedule.json file on the button "Choose Schedule File" and click "Load".
-
-![alt text](readme_images/volume_render.png "VolumeRender")
-
-# Mesh simplification and texture extraction
-
-A python script is given (scripts/decimateMesh.py) to simplify and unwrap one or several meshes.
-Once the mesh is unwrapped, a texture can be extracted from the volume data instead of per-vertex colors using the TextureExtractor executable.
-
-# Data format
-
-Information about the data format used for the inputs and outputs of ProbeSDF can be found in [Schedule.py](scripts/Schedule.py).
-
-# Python interface
-
-A python interface is provided in [VolumeDataLoader.py](scripts/warp_interface/VolumeDataLoader.py). This interface allows to load the binary data exported by the reconstruction algorithm and interact with via pytorch tensors. Supported operations include:
-
-- Direct access to the underlying data structures, SDF values, features, etc...
-- Mesh extraction with marching cubes, mesh exporting.
-- Computation of the normal vectors.
-- Computation of the spatial features.
-- Interpolation of the spherical harmonic probes.
-- Spherical harmonic basis evaluation.
-- Color prediction with the neural network.
-- Volume rendering.
-- Slicing of the volume along a user defined axis-aligned plane for convenient visualization.
-
-To use this code, [warp](https://github.com/NVIDIA/warp) must be additionally installed.
-Example code is available in [ExampleMain.py](scripts/warp_interface/ExampleMain.py).
-
-Note: A fairly recent version of pytorch (>2.5.1) is needed here with uint64 support.
-
-# Internal dependencies
-
-These libraries are packaged in src/
-
-- glad (OpenGL function loader generator, the generated file is included, not the lib, https://github.com/Dav1dde/glad)
-- dirent (c++ file & directory queries, MIT license, https://github.com/tronkko/dirent/tree/master)
-- glm (math library, MIT license, https://github.com/g-truc/glm)
-- FileWatcher (file change notifications, MIT License, https://github.com/jameswynn/simplefilewatcher)
-- GLText (Draw text with OpenGL, Zlib license, https://github.com/vallentin/glText)
-- Dear ImGui (c++ gui library, MIT license, https://github.com/ocornut/imgui)
-- ImguiFileDialog (file dialogs for imgui, MIT license, https://github.com/aiekick/ImGuiFileDialog)
-- Implot (plots for imgui, MIT license, https://github.com/epezent/implot)
-- miniply (fast ply reader, MIT license, https://github.com/vilya/miniply)
-- cnpy (read & write npy and npz files, MIT license, https://github.com/rogersce/cnpy)
-- stb (c image io, MIT license or Public Domain, https://github.com/nothings/stb)
-- TinyXML-2 (c++ xml parser, zlib license, https://github.com/leethomason/tinyxml2)
-- libMorton (encode/decode morton codes, MIT license, https://github.com/Forceflow/libmorton)
-- IconFontCppHeaders (text icons, zlib licence, https://github.com/juliettef/IconFontCppHeaders)
-- json (read and write json files, MIT licence, https://github.com/nlohmann/json)
-- minizip (read and write zip file, zlib licence, https://github.com/madler/zlib/blob/master/contrib/minizip)
-- tinyexr (read and write exr images, 3-clause BSD licence, https://github.com/syoyo/tinyexr)
-- tinyply (read and write ply files, 2-clause simplified BSD, https://github.com/ddiakopoulos/tinyply)
-
-# External dependencies
-
-These libraries are downloaded by the installation script:
-
-- GLFW (Cross-platform window management library)
-- Assimp (Import / Export to various mesh formats)
-- Eigen (Linear algebra)
-
-# Project structure
-
-Most of the GUI is orchestrated from [Sequence.cpp](src/sequence/Sequence.cpp) while the optimization loop is in [DifferentialRendering.cpp](src/sequence/DifferentialRendering.cpp) (in the fonction named step()).
-Part of the GPU code in written in cuda (src/sequence/cuda) while the rest is in GLSL shaders (resources/shaders).
-The shaders use syntax hacks so that they can be edited with a c++ editor, they are preprocessed into regular glsl at run time.
-
-
-# Changelog
-
-- 12/11/2025 Added link to fused MLP pytorch bindings
-- 16/12/2024 Initial release.
+```bibtex
+@inproceedings{toussaint2025probesdf,
+  title={ProbeSDF: Light Field Probes For Neural Surface Reconstruction},
+  author={Toussaint, Briac and Thomas, Diego and Franco, Jean-S{\'e}bastien},
+  booktitle={Proceedings of the Computer Vision and Pattern Recognition Conference},
+  pages={11026--11035},
+  year={2025}
+}
+```
