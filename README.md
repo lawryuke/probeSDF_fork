@@ -48,43 +48,69 @@ Not part of the original project. The local React app records or imports a video
 
 # Installation Requirements
 
-- Nvidia GPU Series 3000 or 4000 (compute capability 8.6)
-- A minimum of 6GB of VRAM is required (DTU uses a bit more than 4GB, successfully tested on an rtx 3060 laptop GPU).
-- cmake > 3.20
-- linux or windows
-- gcc/g++ (tested with 11.4) or visual studio (tested with version 22)
-- cuda toolkit (tested with 11.7 and 12.6)
+| | Tested in this fork | Tested by the original authors |
+|---|---|---|
+| GPU | RTX 4060, 8 GB (compute capability 8.9) | RTX 3060 laptop |
+| OS | Ubuntu 26.04 | Linux, Windows |
+| Compiler | gcc/g++ 13 | gcc 11.4, Visual Studio 2022 |
+| CUDA toolkit | 13.5 | 11.7, 12.6 |
+| CMake | 4.2 | > 3.20 |
+
+- An NVIDIA RTX 3000 or 4000 series GPU. The build targets compute capability 8.6 (`CMAKE_CUDA_ARCHITECTURES` in `CMakeLists.txt`); change that value for other GPUs.
+- At least 6 GB of VRAM. DTU uses a bit more than 4 GB.
+- Use a gcc version supported by your CUDA toolkit as the CUDA host compiler.
 
 ### Installation on Linux
 
-Assuming gcc-11 and cuda 11.7 are installed:
+The commands below match the setup tested in this fork (gcc 13, CUDA 13.5). Replace the versions and paths with the ones installed on your machine.
 
-- Install the following packages:
-  > sudo apt-get install -y xorg-dev
-- Clone the repo:
-> git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
-> cd ProbeSDF/
+1. Install the system packages:
 
-- Define your compiler and cuda path (make sure to adapt it to your specific cuda installation):
-> export CC=/usr/bin/gcc-11  
-> export CXX=/usr/bin/g++-11  
-> export CUDACXX=/usr/local/cuda-11.7/bin/nvcc  
-> export PATH="/usr/local/cuda-11.7/bin:\$PATH"  
-> export LD\_LIBRARY\_PATH="/usr/local/cuda-11.7/lib64:\$LD\_LIBRARY\_PATH"
+   ```bash
+   sudo apt-get install -y build-essential cmake git xorg-dev libegl-dev
+   ```
 
-- Run the install script to download and install the required libraries:
-> ./install_script.sh
+2. Clone the repository:
 
-- Compile the main program:
-> mkdir Release  
-> cd Release  
-> cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=\$(pwd)/../libs_install -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-11 -DCMAKE_CUDA_FLAGS="-ccbin /usr/bin/g++-11"    
-> make -j  
-> cd ../
+   ```bash
+   git clone https://github.com/lawryuke/probeSDF_fork.git ProbeSDF
+   cd ProbeSDF
+   ```
+
+   The original repository is `https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git`.
+
+3. Set the compiler and CUDA paths. Run these in every new shell before building, or save them in an `.envrc` file if you use [direnv](https://direnv.net/):
+
+   ```bash
+   export CC=/usr/bin/gcc-13
+   export CXX=/usr/bin/g++-13
+   export CUDACXX=/usr/local/cuda-13.5/bin/nvcc
+   export PATH="/usr/local/cuda-13.5/bin:$PATH"
+   export LD_LIBRARY_PATH="/usr/local/cuda-13.5/lib64:$LD_LIBRARY_PATH"
+   ```
+
+4. Download and build the dependencies (zlib, GLFW, Assimp and Eigen) into `libs_install/`:
+
+   ```bash
+   ./install_script.sh
+   ```
+
+5. Build the programs into `Release/`:
+
+   ```bash
+   cmake -S . -B Release -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_PREFIX_PATH="$PWD/libs_install" \
+     -DCMAKE_CUDA_HOST_COMPILER="$CXX" -DCMAKE_CUDA_FLAGS="-ccbin $CXX"
+   cmake --build Release --parallel
+   ```
+
+   This produces `Release/ProbeSDF` (GUI), `Release/Headless`, `Release/VolumetricRenderer` and the other tools. If the build runs out of RAM, lower the job count, for example `--parallel 2`.
+
+6. For the video capture app, continue with [capture/INICIO.md](capture/INICIO.md).
 
 ### Installation on Windows
 
-Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
+These steps come from the original project and have not been tested in this fork. Assuming an appropriate version of Visual Studio and cuda is installed (tested with visual studio 22 and cuda 12.6), open a developper powershell command prompt and type the following commands:
 
 - Clone the repo:
 > git clone -b main https://gitlab.inria.fr/projects-morpheo/ProbeSDF.git  
