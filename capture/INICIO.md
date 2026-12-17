@@ -78,6 +78,24 @@ Abre http://localhost:5173 en la laptop. La laptop solo necesita el paso de `npm
 
 No publiques la API con ngrok ni en Internet: no tiene autenticación.
 
+## Opción 5: usar solo el cliente con la API de otra persona
+
+Para quien no tiene GPU y se conecta al procesador de otra persona. Necesitas git, Node 22.12 o posterior y acceso por Tailscale al equipo que corre la API. El dueño de la API comparte su máquina desde el panel de Tailscale (menú `...` → **Share**) y la arranca con `CAPTURE_HOST=<su-IP-tailscale> ./capture/start.sh`.
+
+```bash
+git clone https://github.com/lawryuke/probeSDF_fork.git ProbeSDF
+cd ProbeSDF
+npm --prefix capture/web ci
+npm --prefix capture/web run build
+
+curl http://<IP-tailscale-de-la-API>:8080/health
+CAPTURE_API_URL=http://<IP-tailscale-de-la-API>:8080 ./capture/start-client.sh
+```
+
+Abre http://localhost:5173. Los videos se procesan y se guardan en el equipo de la API. Cada navegador solo ve sus propios trabajos, y la cola procesa un trabajo a la vez.
+
+Sin instalar nada: si el dueño de la API también corre el cliente con `CAPTURE_CLIENT_HOST=<su-IP-tailscale> ./capture/start-client.sh`, basta con abrir `http://<su-IP-tailscale>:5173` en el navegador.
+
 ## Comprobar
 
 - La API responde en `http://<host-de-la-API>:8080/health`.

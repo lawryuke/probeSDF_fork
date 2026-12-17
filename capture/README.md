@@ -2,7 +2,7 @@
 
 Aplicación web React para Android y PC con un proceso Linux que reconstruye un objeto estático. Los datos de cada captura se guardan en el servidor. El teléfono se ocupa de la cámara, la subida y el visor. El PLY conserva la resolución final del motor. El GLB del visor parte de la malla final LOD0, se simplifica hasta un objetivo de 150 000 triángulos y conserva el color por vértice. La escala es relativa.
 
-Guía rápida para levantarlo en un PC, con el celular o en remoto por Tailscale: [INICIO.md](INICIO.md).
+Guía rápida para levantarlo en un PC, con el celular, en remoto por Tailscale o usando solo el cliente: [INICIO.md](INICIO.md).
 
 ## Iniciar en este equipo
 
