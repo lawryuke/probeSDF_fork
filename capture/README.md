@@ -4,41 +4,35 @@ Aplicación web React para Android y PC con un proceso Linux que reconstruye un 
 
 Guía rápida para levantarlo en un PC, con el celular, en remoto por Tailscale o usando solo el cliente: [INICIO.md](INICIO.md).
 
-## Iniciar
+## Iniciar en este equipo
 
-El procesador expone una API HTTP en el puerto **8080**. El cliente React tiene un servidor independiente en el **5173**. Cada uno puede ejecutarse en un equipo distinto. Los equipos se conectan por [Tailscale](https://tailscale.com/). Desde la raíz del repositorio, inicia los dos procesos en terminales separadas:
+El procesador expone una API HTTP en el puerto **8080**. El cliente React tiene un servidor independiente en el **5173**. Cada uno puede ejecutarse en un equipo distinto. Desde la raíz del repositorio inicia los dos procesos en terminales separadas:
 
 ```bash
-# Terminal del procesador con GPU: escucha en la IP de Tailscale de este equipo
+# Terminal del procesador con GPU
 ./capture/start.sh
 ```
 
 ```bash
-# Terminal del cliente: reenvía a la API de este mismo equipo por Tailscale
+# Terminal del cliente
 ./capture/start-client.sh
 ```
 
-Abre [el estudio](http://localhost:5173). Para conectar otro sistema al procesador, usa los [endpoints y el ejemplo de envío](API.md).
+Abre [el estudio](http://localhost:5173) o consulta [el estado de la API](http://localhost:8080/health). Para conectar otro sistema al procesador, usa los [endpoints y el ejemplo de envío](API.md).
 
-Si el cliente corre en otro equipo, pásale la IP de Tailscale del procesador:
+Para usar dos equipos conectados por Tailscale, sustituye `<IP-TAILSCALE>` por la IP de Tailscale del equipo con GPU (`tailscale ip -4`):
 
 ```bash
-./capture/start-client.sh --api 100.x.y.z
+# En el equipo con GPU
+CAPTURE_HOST=<IP-TAILSCALE> CAPTURE_PORT=8080 ./capture/start.sh
+
+# En el equipo que sirve React
+CAPTURE_API_URL=http://<IP-TAILSCALE>:8080 ./capture/start-client.sh
 ```
-
-| Script | Flag | Valores | Por defecto |
-|---|---|---|---|
-| `start.sh` | `--host` | `tailscale`, `local` (127.0.0.1) o una IP | `tailscale` |
-| `start.sh` | `--port` | puerto de la API | `8080` |
-| `start-client.sh` | `--api` | IP, IP:PUERTO, URL, `tailscale` o `local` | `tailscale` (este equipo, puerto 8080) |
-| `start-client.sh` | `--host` | `local`, `tailscale`, `all` (0.0.0.0) o una IP | `local` |
-| `start-client.sh` | `--port` | puerto del cliente | `5173` |
-
-`--help` muestra la ayuda de cada script. Las variables de entorno de la tabla de [Operación y diagnóstico](#operación-y-diagnóstico) siguen funcionando; los flags tienen prioridad.
 
 El navegador visita el puerto 5173 del equipo que sirve React. Ese proceso reenvía las peticiones de trabajos, descargas y eventos a la URL del procesador. El cliente conserva la cookie de propietario al enviar fragmentos y recibir eventos. Cambiar de servidor de datos requiere cookies y trabajos válidos en ese servidor.
 
-Para usar la cámara de Android por USB, inicia el cliente en el PC, ejecuta `adb reverse tcp:5173 tcp:5173` y abre `http://localhost:5173` en Chrome del teléfono. Por Wi-Fi con HTTP, **Grabar con la cámara** solicita la cámara nativa trasera mediante el selector de video de Android. Al aceptar la toma, pulsa **Procesar video**. La previsualización en directo dentro de la página requiere HTTPS o localhost. En producción, sirve `web/dist` desde el servidor web del sistema final y reenvía `/jobs`, `/demo` y `/health` al procesador, con fragmentos de 4 MiB y SSE sin buffering. [Cámara del navegador](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+Para usar la cámara de Android por USB, inicia el cliente en el PC con escucha local o en todas sus interfaces, ejecuta `adb reverse tcp:5173 tcp:5173` y abre `http://localhost:5173` en Chrome del teléfono. Por Wi-Fi con HTTP, **Grabar con la cámara** solicita la cámara nativa trasera mediante el selector de video de Android. Al aceptar la toma, pulsa **Procesar video**. La previsualización en directo dentro de la página requiere HTTPS o localhost. En producción, sirve `web/dist` desde el servidor web del sistema final y reenvía `/jobs`, `/demo` y `/health` al procesador, con fragmentos de 4 MiB y SSE sin buffering. [Cámara del navegador](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 
 ## Flujo del usuario
 
@@ -72,9 +66,9 @@ capture/.venv/bin/python capture/demo.py ../DTU/dtu_scan63/ours
 | Variable | Valor inicial | Función |
 |---|---|---|
 | `CAPTURE_DATA` | `capture/data` | Directorio privado de trabajos, eventos de estado y escenas. Debe tener espacio para cuadros, calibración, máscaras y mallas. |
-| `CAPTURE_HOST`, `CAPTURE_PORT` | IP de Tailscale, `8080` | Escucha del servicio. Equivale a `--host` y `--port` de `start.sh`; acepta también `tailscale` o `local`. |
-| `CAPTURE_API_URL` | IP de Tailscale del equipo, puerto `8080` | Dirección del procesador vista desde el servidor del cliente React. Equivale a `--api`. |
-| `CAPTURE_CLIENT_HOST`, `CAPTURE_CLIENT_PORT` | `127.0.0.1`, `5173` | Interfaz y puerto del cliente React. Equivale a `--host` y `--port` de `start-client.sh`. |
+| `CAPTURE_HOST`, `CAPTURE_PORT` | `127.0.0.1`, `8080` | Escucha local del servicio. |
+| `CAPTURE_API_URL` | `http://127.0.0.1:8080` | Dirección del procesador vista desde el servidor del cliente React. |
+| `CAPTURE_CLIENT_HOST`, `CAPTURE_CLIENT_PORT` | `127.0.0.1`, `5173` | Interfaz y puerto del cliente React. |
 | `CAPTURE_TIMEOUT_SECONDS` | `5400` | Tiempo máximo por ejecución de preparación o reconstrucción antes de liberar la cola. |
 | `CAPTURE_SECURE_COOKIE` | `0` | Configurar `1` detrás de HTTPS para marcar la cookie como segura. |
 | `CAPTURE_RETENTION_DAYS` | `0` | Cero conserva los trabajos hasta que el usuario los borre. Un valor positivo elimina por antigüedad trabajos inactivos, incluidas subidas y revisiones abandonadas. |

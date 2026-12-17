@@ -23,11 +23,11 @@ En las operaciones que modifican datos envía `X-Capture: 1`. Al crear un trabaj
 
 ## Enviar un video desde Bash
 
-El ejemplo usa curl, jq y herramientas GNU. Ejecuta el bloque con la ruta del video y la dirección del procesador. Conserva el directorio de sesión para otras consultas sobre el trabajo.
+El ejemplo usa curl, jq y herramientas GNU. Ejecuta el bloque con la ruta del video y la dirección del procesador; sustituye `<IP-TAILSCALE>` por la IP de Tailscale del equipo con GPU. Conserva el directorio de sesión para otras consultas sobre el trabajo.
 
 ```bash
 set -e
-api=http://192.168.1.36:8080
+api=http://<IP-TAILSCALE>:8080
 video=/ruta/objeto.mp4
 session=$(mktemp -d)
 size=$(stat -c %s "$video")
