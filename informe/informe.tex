@@ -1,0 +1,494 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt}
+
+\definecolor{unsa}{RGB}{110,35,52}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{unsa}\bfseries,
+  commentstyle=\color{gray},
+  breaklines=true,
+  frame=single,
+  showstringspaces=false,
+  columns=fullflexible
+}
+
+\begin{document}
+
+% ── Portada ─────────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    {\bfseries\large UNIVERSIDAD NACIONAL DE SAN AGUSTÍN \par}
+    \vspace{0.3cm}
+    {\bfseries\large FACULTAD DE INGENIERÍA DE PRODUCCIÓN Y SERVICIOS \par}
+    \vspace{0.3cm}
+    {\bfseries\large ESCUELA PROFESIONAL DE CIENCIA DE LA COMPUTACIÓN \par}
+    \vspace{1.5cm}
+    \includegraphics[width=0.33\textwidth]{logo_unsa.png}\par
+    \vspace{1.2cm}
+
+    {\Large \textquotedblleft Escáner 3D de objetos a partir de video mediante reconstrucción neuronal de superficies (ProbeSDF)\textquotedblright \par}
+    \vspace{0.5cm}
+
+    \begin{center}
+        {\large \textbf{INTEGRANTES:} \par}
+        \vspace{0.1cm}
+        MACHACA MUÑIZ, José Alejandro \\
+        MIRAMIRA BELLIDO, Rimsky Augusto \\
+        \vspace{0.3cm}
+        {\textbf{ASIGNATURA:} Computación Gráfica \par}
+        \vspace{0.3cm}
+        {\textbf{DOCENTE:} Gutiérrez Cáceres Juan Carlos \par}
+        \vspace{0.3cm}
+        {\textbf{AÑO ACADÉMICO:} 2026 - B \par}
+    \end{center}
+
+    \vfill
+
+    {\large Arequipa \par}
+    {\large 2026 \par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ───────────────────────────────────────────────────────────
+\section{Título del proyecto}
+
+\textbf{Escáner 3D de objetos a partir de video mediante reconstrucción neuronal de superficies (ProbeSDF).}
+
+El sistema recibe un video grabado alrededor de un objeto inmóvil, con un teléfono o una cámara cualquiera, y devuelve una malla triangular 3D con color por vértice. El usuario graba o sube el video desde una aplicación web y revisa las máscaras del objeto. Mientras se calcula la reconstrucción, la aplicación muestra versiones intermedias de la malla; al terminar, el modelo se puede girar en el navegador y descargar en formato GLB o PLY.
+
+El motor de reconstrucción es ProbeSDF~\cite{probesdf}, desarrollado por Toussaint, Thomas y Franco (Inria). El aporte de este proyecto es todo lo que lo rodea:
+\begin{itemize}
+  \item el pipeline que convierte un video en una escena calibrada para el motor;
+  \item el servicio que ejecuta y supervisa la reconstrucción;
+  \item la aplicación web de captura, revisión y visualización.
+\end{itemize}
+El código completo está en \url{https://github.com/lawryuke/probeSDF_fork}.
+
+% ───────────────────────────────────────────────────────────
+\section{Integrantes}
+
+\begin{itemize}
+  \item Machaca Muñiz, José Alejandro
+  \item Miramira Bellido, Rimsky Augusto
+\end{itemize}
+
+% ───────────────────────────────────────────────────────────
+\section{Metodología de implementación}
+
+\subsection{Técnica de escaneo 3D utilizada}
+
+Se trata de un escaneo \textbf{pasivo basado en imágenes}: no proyecta luz ni usa sensores de profundidad. La forma se infiere solo de fotografías tomadas desde distintos puntos de vista. La técnica combina dos etapas:
+
+\begin{enumerate}
+  \item \textbf{Fotogrametría (Structure from Motion)} con COLMAP~\cite{colmap-sfm}, para estimar la posición, la orientación y los parámetros internos de la cámara en cada fotograma.
+  \item \textbf{Reconstrucción neuronal de superficies} con ProbeSDF~\cite{probesdf}. El objeto se representa con una función de distancia con signo (SDF) que se optimiza por \emph{renderizado diferenciable}: se renderiza el volumen desde cada cámara, se compara con la foto y el error corrige la forma por descenso de gradiente.
+\end{enumerate}
+
+La Figura~\ref{fig:pipeline} resume el flujo completo.
+
+\begin{figure}[H]
+\centering
+\footnotesize
+\setlength{\fboxsep}{4pt}
+\begin{tabular}{c}
+\fbox{Video (MP4/MOV/WebM)} $\rightarrow$
+\fbox{Fotogramas nítidos} $\rightarrow$
+\fbox{COLMAP: poses + nube dispersa} \\[6pt]
+$\rightarrow$ \fbox{Máscaras (GrabCut)} $\rightarrow$
+\fbox{Revisión del usuario} $\rightarrow$
+\fbox{Caja y normalización} \\[6pt]
+$\rightarrow$ \fbox{ProbeSDF: SDF por LOD} $\rightarrow$
+\fbox{Marching Cubes} $\rightarrow$
+\fbox{GLB / PLY}
+\end{tabular}
+\caption{Pipeline del escáner, de video a malla.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Hardware empleado}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Componente & Detalle \\
+\midrule
+GPU & NVIDIA GeForce RTX 4060, 8 GB de VRAM (compute capability 8.9) \\
+Sistema operativo & Ubuntu 26.04 (servidor de reconstrucción) \\
+Cámara & Teléfono móvil, cámara trasera, video a $1920\times1080$ \\
+Cliente & Navegador en Android o PC (grabación, revisión y visor 3D) \\
+\bottomrule
+\end{tabularx}
+\caption{Hardware utilizado.}
+\end{table}
+
+El motor requiere una GPU NVIDIA con CUDA y OpenGL~4.6. Los autores recomiendan al menos 6~GB de VRAM, aunque en nuestra prueba el pico medido fue de 2,5~GB (Tabla~\ref{tab:tiempos}).
+
+\subsection{Software y librerías utilizadas}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Capa & Software y librerías \\
+\midrule
+Motor (C++/CUDA) & ProbeSDF~\cite{probesdf}, CUDA 13.5, gcc 13, CMake 4.2, OpenGL/EGL y shaders GLSL, GLFW, Assimp, Eigen, Dear ImGui, glm, tinyply \\
+Pipeline (Python 3.11) & FFmpeg/ffprobe~\cite{ffmpeg}, pycolmap 3.13~\cite{colmap-sfm}, OpenCV~\cite{opencv}, NumPy, SciPy, trimesh~\cite{trimesh}, fast-simplification \\
+Servicio & Flask y waitress (API HTTP, subida reanudable, eventos SSE) \\
+Cliente web & React 19, Three.js~\cite{threejs}, Vite 7, Node 22 \\
+\bottomrule
+\end{tabularx}
+\caption{Software y librerías.}
+\end{table}
+
+La arquitectura tiene tres procesos que se comunican por líneas de texto en la salida estándar:
+\begin{itemize}
+  \item \texttt{server.py} (API y cola) lanza \texttt{pipeline.py} y convierte sus líneas \texttt{CAPTURE \{json\}} en eventos para el navegador.
+  \item \texttt{pipeline.py} lanza el ejecutable \texttt{Headless} de ProbeSDF y lee su progreso (\texttt{LOD n | p \%}) y el aviso \texttt{Finished exporting}.
+\end{itemize}
+
+\subsection{Proceso de captura}
+
+\begin{enumerate}
+  \item El objeto se coloca inmóvil, con buena luz y textura visible.
+  \item Se graba un video de 20 a 60~s recorriendo el objeto en una vuelta completa, a media altura y luego más elevado, para cubrir la parte superior. La aplicación también acepta videos subidos (MP4, MOV o WebM; hasta 150~s y 4K).
+  \item La subida es \textbf{reanudable}: el video se envía en fragmentos con su desplazamiento (\texttt{Upload-Offset}) y, si la red se corta, continúa desde el último byte recibido.
+  \item \textbf{Selección de vistas}. FFmpeg extrae 4 fotogramas por segundo, con el lado mayor limitado a 1280~px. De cada par consecutivo se conserva el más nítido, midiendo la nitidez como la varianza del Laplaciano. También se descartan los fotogramas casi idénticos al anterior:
+  \[
+    \text{nitidez}(I) = \operatorname{Var}\!\left(\nabla^2 I\right),\qquad
+    \text{conservar si nitidez} > 8 \;\wedge\; \overline{|I - I_{\text{prev}}|} > 1{,}2 .
+  \]
+\end{enumerate}
+
+En la prueba del torito, el video de 24~s produjo 47 vistas útiles (Figura~\ref{fig:entrada}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{entrada.jpg}
+\caption{Cuatro de las 47 vistas seleccionadas del video del torito de cerámica.}
+\label{fig:entrada}
+\end{figure}
+
+\subsection{Calibración}
+
+La calibración se hace sin patrón ni tablero, solo con las imágenes (\emph{autocalibración}) usando COLMAP:
+\begin{enumerate}
+  \item \textbf{Características}: puntos SIFT en cada fotograma, suponiendo una sola cámara para todo el video.
+  \item \textbf{Emparejamiento secuencial} entre fotogramas cercanos. Si no se registra suficiente parte del recorrido, se repite con \textbf{emparejamiento exhaustivo}.
+  \item \textbf{Reconstrucción incremental} (SfM): estima los parámetros intrínsecos $K$ y la pose $[R\,|\,t]$ de cada vista por triangulación y \emph{bundle adjustment}, que minimiza el error de reproyección:
+  \[
+    \min_{K,R_i,t_i,X_j}\;\sum_{i,j}\left\| \pi\!\left(K(R_iX_j + t_i)\right) - x_{ij} \right\|^2 .
+  \]
+  \item \textbf{Control de cobertura}. El video se divide en 4 tramos y se exige que al menos el 65\,\% de las vistas estén registradas \emph{y} que haya vistas en cada tramo. Así se detecta cuando solo se reconstruyó un lado del objeto.
+  \item \textbf{Rectificación}: se elimina la distorsión de la lente y quedan cámaras \emph{pinhole} con distorsión cero.
+\end{enumerate}
+
+Resultado en el torito: 47 de 47 vistas registradas, cámara \emph{pinhole} con $f_x \approx f_y \approx 1094$~px en imágenes de $718\times1280$, y error medio de reproyección de \textbf{0,56~px}.
+
+\subsection{Obtención de profundidad}
+
+El sistema no usa sensores de profundidad ni mapas de profundidad explícitos. La profundidad se obtiene en dos niveles:
+
+\begin{itemize}
+  \item \textbf{Dispersa, por triangulación}. Cada punto que COLMAP empareja en varias vistas se triangula. Su profundidad en cada cámara es la coordenada $z$ del punto en el sistema de esa cámara.
+  \item \textbf{Densa, implícita en el SDF}. ProbeSDF guarda en cada vóxel la distancia con signo $s(\mathbf{x})$ a la superficie. La superficie es el conjunto $\{\mathbf{x} : s(\mathbf{x}) = 0\}$, y la profundidad de un píxel es la distancia a lo largo de su rayo hasta ese cruce por cero.
+\end{itemize}
+
+Para que el SDF sea diferenciable respecto a las fotos, ProbeSDF usa el renderizado volumétrico de NeuS~\cite{neus}. El color de un píxel se acumula a lo largo del rayo con opacidades derivadas del SDF:
+\[
+  c(u,v) = \sum_{i=1}^{N} T_i\,\alpha_i\,C_i,\qquad
+  T_i = \prod_{j<i}(1-\alpha_j),\qquad
+  \alpha_i = \max\!\left(\frac{\Phi_\tau(s_i) - \Phi_\tau(s_{i+1})}{\Phi_\tau(s_i)},\,0\right),
+\]
+donde $\Phi_\tau(s) = 1/(1+e^{-\tau s})$. El parámetro $\tau$ crece durante el entrenamiento, y la ``nube'' de opacidad se concentra en una superficie nítida.
+
+\subsection{Generación de nube de puntos}
+
+La nube de puntos se genera en la etapa de Structure from Motion. COLMAP triangula los puntos característicos emparejados y obtiene una \textbf{nube dispersa} con color: 7\,921 puntos 3D para el torito (Figura~\ref{fig:nube}). La nube cumple tres funciones:
+\begin{enumerate}
+  \item confirma visualmente que la calibración rodea el objeto (la trayectoria azul de las cámaras en la Figura~\ref{fig:nube});
+  \item permite estimar la caja de reconstrucción del objeto (sección~\ref{sec:filtrado});
+  \item sirve para verificar la conversión de coordenadas mediante la reproyección de puntos.
+\end{enumerate}
+
+No se genera una nube densa intermedia: la geometría densa vive en el SDF, del que se extrae directamente la malla. Los 1\,190\,916 vértices de la malla final pueden verse como la nube densa resultante.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{nube_puntos.jpg}
+\caption{Nube dispersa de COLMAP (7\,921 puntos). Izquierda: proyectada sobre una de las cámaras. Derecha: vista superior con la trayectoria de las 47 cámaras (azul) rodeando el objeto.}
+\label{fig:nube}
+\end{figure}
+
+\subsection{Filtrado y procesamiento adicional}
+\label{sec:filtrado}
+
+\paragraph{Segmentación del objeto.}
+Para cada vista se calcula una máscara binaria con GrabCut~\cite{grabcut}, partiendo de un rectángulo que supone el objeto centrado. Si el resultado sale casi vacío (menos del 2,5\,\% de la imagen), la máscara del fotograma anterior se traslada con flujo óptico de Farnebäck~\cite{farneback} y se usa como semilla de un nuevo GrabCut. Las máscaras se muestran en el navegador, donde el usuario puede corregirlas con un pincel (Figura~\ref{fig:mascaras}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{mascaras.jpg}
+\caption{Máscaras automáticas (verde, contorno amarillo). En la vista central, la máscara incluye parte de la mesa y la sombra. Este error explica parte del ruido de la sección~\ref{sec:ruido}.}
+\label{fig:mascaras}
+\end{figure}
+
+\paragraph{Caja de reconstrucción y normalización.}
+Un punto de la nube se considera del objeto si cae dentro de la máscara en al menos 3 vistas. Con esos puntos, la caja se calcula a partir de los percentiles 1 y 99, que descartan valores atípicos:
+\[
+  \mathbf{c} = \tfrac{1}{2}(\mathbf{p}_{1} + \mathbf{p}_{99}),\qquad
+  r = 0{,}65\,\max(\mathbf{p}_{99} - \mathbf{p}_{1}).
+\]
+Después se normaliza la escena para que la caja quede en $[-1,1]^3$, el dominio que espera el motor. La transformación $\mathbf{x}' = (\mathbf{x}-\mathbf{c})/r$ se aplica también a las cámaras, $t' = (R\mathbf{c} + t)/r$, y se guarda su inversa para devolver la malla a las coordenadas originales. Antes de usar la GPU se reproyectan los puntos con las cámaras normalizadas: si el error mediano supera 4~px, la conversión se rechaza. En el torito, el error mediano fue de 0,34~px.
+
+\paragraph{Postproceso de la malla.}
+\begin{enumerate}
+  \item Se valida que la malla tenga caras, vértices finitos e índices válidos.
+  \item Se simplifica a 150\,000 triángulos por \emph{quadric error metrics}~\cite{qem} para el visor web.
+  \item El color por vértice se recupera copiando el del vértice original más cercano (búsqueda con KD-tree).
+  \item El GLB se escribe primero en un archivo temporal y luego se renombra, para que el navegador nunca descargue un archivo a medias.
+\end{enumerate}
+
+\subsection{Reconstrucción de superficie}
+
+ProbeSDF representa la escena con una rejilla dispersa de vóxeles. Solo existen los bloques ($16^3$ vóxeles) cercanos a la superficie, y cada uno guarda:
+\begin{itemize}
+  \item el valor del SDF;
+  \item \textbf{características espaciales} $F_s = F_x \otimes F_y \otimes F_z$, factorizadas en tres planos de $16\times16$, que codifican la textura;
+  \item \textbf{sondas de campo de luz} (\emph{light field probes}) en las esquinas de cada bloque. Son coeficientes de armónicos esféricos de baja resolución, evaluados en la dirección reflejada $\mathbf{r} = 2(\mathbf{n}\cdot\mathbf{v})\mathbf{n} - \mathbf{v}$, que codifican la iluminación y los reflejos.
+\end{itemize}
+
+Un MLP pequeño (2 capas ocultas de 32 neuronas) predice el color:
+\[
+  C = \text{MLP}\big(F_s(\mathbf{x}),\, F_a(\mathbf{x},\mathbf{r}),\, (1-\mathbf{n}\cdot\mathbf{v})^0, \dots, (1-\mathbf{n}\cdot\mathbf{v})^5\big),
+\]
+donde las potencias de $(1-\mathbf{n}\cdot\mathbf{v})$ aproximan el término de Fresnel (Figura~\ref{fig:probesdf}). Separar textura e iluminación evita que los brillos se conviertan en relieve falso en la geometría.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{probesdf_fig2.png}
+\caption{Predicción del color de un vóxel en ProbeSDF: vectores de vista, normal y reflexión; interpolación de las 8 sondas; planos factorizados; y MLP. Figura tomada de~\cite{probesdf}.}
+\label{fig:probesdf}
+\end{figure}
+
+\paragraph{Función de pérdida.}
+Se minimiza con Adam la suma ponderada de:
+\[
+  \mathcal{L} = \mathcal{L}_{\text{photo}} + \lambda_{1}\mathcal{L}_{\text{Eik}} + \lambda_{2}\mathcal{L}_{\text{sdf}} + \lambda_{3}\mathcal{L}_{\text{normal}} + \lambda_{4}\mathcal{L}_{\text{features}} + \lambda_{5}\mathcal{L}_{\text{probes}},
+\]
+\[
+  \mathcal{L}_{\text{photo}} = \sum_{u,v}\|c(u,v) - c_{\text{gt}}(u,v)\|^2,\qquad
+  \mathcal{L}_{\text{Eik}} = \sum_{\text{vóxel}}(\|\nabla s\| - 1)^2 .
+\]
+El término fotométrico ajusta la superficie a las fotos. El término eikonal~\cite{igr} obliga a que $s$ sea una distancia real, y los demás términos suavizan las normales, las características y las sondas.
+
+\paragraph{Estrategia de grueso a fino.}
+La optimización recorre 5 niveles de detalle (LOD4 $\rightarrow$ LOD0). Al final de cada nivel:
+\begin{enumerate}
+  \item se extrae una malla con Marching Cubes~\cite{marchingcubes} y se exporta;
+  \item se subdividen los vóxeles;
+  \item se pasa a imágenes de mayor resolución.
+\end{enumerate}
+Las iteraciones por nivel fueron $3000, 3000, 3000, 1000$ y $500$. Cada malla exportada se publica de inmediato en la aplicación como vista previa (Figura~\ref{fig:lods}).
+
+% ───────────────────────────────────────────────────────────
+\section{Resultados y evaluación del sistema}
+
+\subsection{Modelo 3D generado y diferentes vistas}
+
+La Figura~\ref{fig:resultado} compara el fotograma de entrada, la geometría reconstruida y la malla con color, renderizadas desde la misma cámara calibrada. La Figura~\ref{fig:vistas} muestra el modelo desde otras tres cámaras del recorrido.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{vista0.jpg}
+\caption{Torito de cerámica. Izquierda: fotograma del video. Centro: geometría (malla gris sombreada). Derecha: malla con color por vértice. Las tres imágenes corresponden a la misma cámara.}
+\label{fig:resultado}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{vista1.jpg}\\[4pt]
+\includegraphics[width=0.8\textwidth]{vista2.jpg}\\[4pt]
+\includegraphics[width=0.8\textwidth]{vista3.jpg}
+\caption{El mismo modelo visto desde tres cámaras distintas del recorrido (foto, geometría y color).}
+\label{fig:vistas}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{lods.jpg}
+\caption{Refinamiento de grueso a fino desde la misma cámara. De izquierda a derecha: LOD4 (7\,844 triángulos, 9~s), LOD2 (148\,664 triángulos, 77~s) y malla final simplificada para el visor (150\,000 triángulos, a partir de 2\,381\,724).}
+\label{fig:lods}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Nivel & Vértices & Triángulos & Tiempo acumulado del motor \\
+\midrule
+LOD4 & 3\,922 & 7\,844 & 9,5 s \\
+LOD3 & 16\,810 & 33\,604 & 27,8 s \\
+LOD2 & 74\,442 & 148\,664 & 76,9 s \\
+LOD1 & 320\,163 & 639\,472 & 131,1 s \\
+LOD0 & 1\,190\,916 & 2\,381\,724 & 191,3 s \\
+\bottomrule
+\end{tabular}
+\caption{Mallas exportadas en cada nivel de detalle (torito).}
+\label{tab:lods}
+\end{table}
+
+\subsection{Imágenes del sistema}
+
+La aplicación web tiene tres pantallas:
+\begin{itemize}
+  \item \textbf{captura}: grabar o importar el video, con subida reanudable;
+  \item \textbf{revisión}: máscaras en verde editables con pincel y caja amarilla del objeto (Figura~\ref{fig:mascaras});
+  \item \textbf{visor} con Three.js: muestra las mallas intermedias mientras avanza el cálculo y la malla final. Permite girarla, mostrar los triángulos y descargar GLB o PLY.
+\end{itemize}
+Durante el cálculo, el servidor envía la etapa, el nivel de detalle y el porcentaje por eventos SSE. La primera vista previa (LOD4) apareció 14~s después de confirmar la reconstrucción.
+
+\subsection{Calidad de la reconstrucción}
+
+\begin{itemize}
+  \item \textbf{Forma general}: correcta. El cuerpo, las patas, los cuernos y la cola coinciden con la silueta de la foto desde todas las cámaras (Figuras~\ref{fig:resultado} y~\ref{fig:vistas}).
+  \item \textbf{Detalle}: en la geometría gris de LOD0 se distinguen las formas del lomo, el collar y los cuernos.
+  \item \textbf{Color}: el color por vértice conserva los motivos florales, el dorado de los cuernos y los ojos.
+  \item \textbf{Superficies brillantes}: la cerámica esmaltada tiene reflejos, y en las vistas revisadas no se observan abultamientos evidentes causados por ellos. Es el comportamiento esperado al modelar la iluminación con las sondas~\cite{probesdf}.
+\end{itemize}
+
+\subsection{Ruido y zonas no reconstruidas}
+\label{sec:ruido}
+
+\begin{itemize}
+  \item \textbf{Fragmentos de la mesa}. Las láminas planas que rodean al torito, con las letras del paquete de papel, son partes de la superficie de apoyo. Aparecen porque algunas máscaras automáticas incluyeron la mesa y la sombra (Figura~\ref{fig:mascaras}, centro). Se eliminan corrigiendo las máscaras en la pantalla de revisión.
+  \item \textbf{Superficies flotantes} encima del objeto. Son pequeñas láminas en zonas que pocas cámaras ven, donde el SDF queda poco restringido. Ya se aprecian en LOD2 (Figura~\ref{fig:lods}).
+  \item \textbf{Base del objeto}: no se reconstruye, porque nunca es visible al estar apoyada.
+  \item \textbf{Escala}: es relativa. Sin un objeto de medida conocida en la escena no hay unidades métricas.
+\end{itemize}
+
+\subsection{Tiempo de procesamiento}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lr}
+\toprule
+Etapa & Tiempo \\
+\midrule
+Subida del video (58 MB, red local) & 9,0 s \\
+Extracción y selección de fotogramas & 8,8 s \\
+Calibración (COLMAP, CPU) & 45,1 s \\
+Segmentación (GrabCut) & 16,3 s \\
+Revisión por el usuario & 61,7 s \\
+Reconstrucción ProbeSDF (5 LOD, GPU) & 200,7 s \\
+Publicación del GLB & 4,4 s \\
+\midrule
+\textbf{Total sin la revisión manual} & \textbf{$\approx$ 4 min 45 s} \\
+\midrule
+RAM máxima / VRAM máxima medida & 1,5 GB / 2,5 GB \\
+\bottomrule
+\end{tabular}
+\caption{Tiempos medidos por el servicio para el torito (RTX 4060).}
+\label{tab:tiempos}
+\end{table}
+
+Como prueba de control, se generó un video con las 49 imágenes de la escena 63 de DTU~\cite{dtu} (frutas) y se procesó con el mismo sistema. Se registraron las 49 vistas, aparecieron vistas previas LOD4 y LOD2, y la malla final tuvo 2\,894\,796 triángulos, con 184~s de optimización del motor.
+
+\subsection{Precisión y error}
+
+No se midió el objeto físico con un instrumento de referencia, así que no se reporta un error métrico absoluto. Las medidas de precisión disponibles son geométricas:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lr}
+\toprule
+Medida & Valor \\
+\midrule
+Vistas registradas / seleccionadas & 47 / 47 (100\,\%) \\
+Error medio de reproyección (COLMAP) & 0,56 px \\
+Error mediano de reproyección tras la normalización & 0,34 px \\
+Puntos de la nube dispersa & 7\,921 \\
+\bottomrule
+\end{tabular}
+\caption{Medidas de precisión de la calibración.}
+\end{table}
+
+Un error de reproyección por debajo de 1~px indica que las cámaras son consistentes con las imágenes, lo cual es condición necesaria para una buena superficie. Como referencia de la precisión del motor, los autores de ProbeSDF reportan una distancia de Chamfer media de 0,68~mm en el conjunto DTU, por debajo de Voxurf (0,73), 2DGS (0,76) y NeuS2 (0,80)~\cite{probesdf}. Esa cifra la midieron los autores con cámaras calibradas en laboratorio; no es una medición nuestra.
+
+\subsection{Conclusiones}
+
+\begin{itemize}
+  \item El sistema convierte un video de teléfono de 24~s en una malla 3D con color en menos de 5 minutos en una GPU de gama media, y muestra resultados intermedios desde los primeros segundos.
+  \item La calibración automática fue precisa (error inferior a 1~px), y la reconstrucción neuronal maneja bien la cerámica brillante.
+  \item La principal fuente de error es la segmentación automática. Mejorarla, por ejemplo con un modelo como SAM, y añadir una referencia de escala son los siguientes pasos.
+\end{itemize}
+
+% ───────────────────────────────────────────────────────────
+\begin{thebibliography}{99}
+
+\bibitem{probesdf}
+B.~Toussaint, D.~Thomas y J.-S.~Franco, ``ProbeSDF: Light Field Probes For Neural Surface Reconstruction,'' en \emph{Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2025, pp.~11026--11035. arXiv:2412.10084. Código: \url{https://gitlab.inria.fr/projects-morpheo/ProbeSDF}.
+
+\bibitem{neus}
+P.~Wang, L.~Liu, Y.~Liu, C.~Theobalt, T.~Komura y W.~Wang, ``NeuS: Learning Neural Implicit Surfaces by Volume Rendering for Multi-view Reconstruction,'' en \emph{NeurIPS}, 2021.
+
+\bibitem{colmap-sfm}
+J.~L.~Schönberger y J.-M.~Frahm, ``Structure-from-Motion Revisited,'' en \emph{Proc. CVPR}, 2016. COLMAP: \url{https://colmap.github.io}.
+
+\bibitem{marchingcubes}
+W.~E.~Lorensen y H.~E.~Cline, ``Marching Cubes: A High Resolution 3D Surface Construction Algorithm,'' \emph{ACM SIGGRAPH Computer Graphics}, vol.~21, no.~4, 1987.
+
+\bibitem{grabcut}
+C.~Rother, V.~Kolmogorov y A.~Blake, ``GrabCut: Interactive Foreground Extraction using Iterated Graph Cuts,'' \emph{ACM Transactions on Graphics}, vol.~23, no.~3, 2004.
+
+\bibitem{farneback}
+G.~Farnebäck, ``Two-Frame Motion Estimation Based on Polynomial Expansion,'' en \emph{Scandinavian Conference on Image Analysis}, 2003.
+
+\bibitem{igr}
+A.~Gropp, L.~Yariv, N.~Haim, M.~Atzmon y Y.~Lipman, ``Implicit Geometric Regularization for Learning Shapes,'' en \emph{ICML}, 2020.
+
+\bibitem{qem}
+M.~Garland y P.~S.~Heckbert, ``Surface Simplification Using Quadric Error Metrics,'' en \emph{Proc. SIGGRAPH}, 1997.
+
+\bibitem{dtu}
+R.~Jensen, A.~Dahl, G.~Vogiatzis, E.~Tola y H.~Aanæs, ``Large Scale Multi-view Stereopsis Evaluation,'' en \emph{Proc. CVPR}, 2014.
+
+\bibitem{opencv}
+G.~Bradski, ``The OpenCV Library,'' \emph{Dr. Dobb's Journal of Software Tools}, 2000. \url{https://opencv.org}.
+
+\bibitem{ffmpeg}
+FFmpeg Developers, \emph{FFmpeg}. \url{https://ffmpeg.org}.
+
+\bibitem{trimesh}
+M.~Dawson-Haggerty et~al., \emph{trimesh}. \url{https://trimesh.org}.
+
+\bibitem{threejs}
+Three.js Authors, \emph{Three.js -- JavaScript 3D Library}. \url{https://threejs.org}.
+
+\bibitem{repo}
+Repositorio del proyecto: \url{https://github.com/lawryuke/probeSDF_fork}.
+
+\end{thebibliography}
+
+\end{document}
