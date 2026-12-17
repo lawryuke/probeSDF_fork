@@ -128,7 +128,7 @@ def frames(job):
             previous = thumb
     if len(selected) < 8:
         raise CaptureError(
-            "Faltan vistas nítidas y distintas. Repite las dos vueltas con buena luz."
+            "Faltan vistas nítidas y distintas. Recorre el objeto despacio con buena luz."
         )
     with source.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -413,9 +413,10 @@ def scene(job, run_dir):
         np.degrees(np.arccos(np.clip(np.min(directions @ directions.T), -1, 1)))
     )
     if span < 50:
-        raise CaptureError(
-            "Todas las cámaras ven la misma cara. Graba una vuelta alrededor del objeto."
-        )
+        event("reconstructing", warning=(
+            f"Cobertura estimada de {span:.0f}° respecto al centro de la caja. "
+            "La estimación depende del encuadre y la calibración; algunas superficies pueden quedar incompletas."
+        ))
     save_json(
         job / "scene.json",
         {

@@ -39,7 +39,7 @@ Pytorch bindings for our fully-fused MLP implementation are available [here](htt
 
 ## Video capture app
 
-The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
+The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Quick start](capture/INICIO.md) · [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
 
 # Installation Requirements
 

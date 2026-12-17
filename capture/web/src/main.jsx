@@ -42,6 +42,7 @@ async function api(url, options = {}) {
 }
 const fmt = (n) => (n / 1048576).toFixed(1) + " MiB";
 function Recorder({ setFile, report }) {
+  const nativeCapture = useRef(null);
   const video = useRef(),
     stream = useRef(),
     rec = useRef(),
@@ -63,12 +64,12 @@ function Recorder({ setFile, report }) {
     return () => clearInterval(id);
   }, [active]);
   async function start() {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      nativeCapture.current.click();
+      return;
+    }
     setOpening(true);
     try {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
-        throw Error(
-          "La cámara requiere HTTPS o localhost. También puedes importar un video.",
-        );
       const media = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: "environment" },
@@ -126,6 +127,18 @@ function Recorder({ setFile, report }) {
   }, [seconds]);
   return (
     <>
+      <input
+        ref={nativeCapture}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) setFile(file);
+        }}
+      />
       <video
         className={active ? "record" : "hidden"}
         autoPlay
@@ -135,10 +148,7 @@ function Recorder({ setFile, report }) {
       />
       {active && (
         <p>
-          {seconds} s ·{" "}
-          {seconds < 30
-            ? "Primera vuelta a media altura"
-            : "Segunda vuelta desde arriba"}
+          {seconds} s · Rodea el objeto hasta volver al punto de partida.
         </p>
       )}
       <button
@@ -394,7 +404,7 @@ function App() {
           {showCapture && (
             <>
               <p className="intro">
-                Graba dos vueltas alrededor de un objeto inmóvil o importa una
+                Graba una vuelta alrededor de un objeto inmóvil o importa una
                 toma existente.
               </p>
               <section>
@@ -468,7 +478,7 @@ function App() {
               <div className="guide">
                 <div>
                   <h3>Recorrido</h3>
-                  <p>60 s. Una vuelta a media altura y otra elevada 30–45°.</p>
+                  <p>Una vuelta horizontal continua. Eleva la cámara si quieres captar la parte superior.</p>
                 </div>
                 <div>
                   <h3>Encuadre</h3>
@@ -550,6 +560,7 @@ function App() {
                   Escala relativa.
                 </p>
               )}
+              {job.warning && <p role="status">{job.warning}</p>}
               {job.error && (
                 <p className="error" role="alert">
                   {job.error}

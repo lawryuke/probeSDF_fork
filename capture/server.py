@@ -107,13 +107,9 @@ def error(exc):
 
 
 @app.get("/")
-def index():
-    return send_from_directory(HERE / "web/dist", "index.html")
-
-
-@app.get("/assets/<path:name>")
-def assets(name):
-    return send_from_directory(HERE / "web/dist/assets", name)
+@app.get("/health")
+def health():
+    return jsonify(service="probesdf", status="ready")
 
 
 @app.post("/jobs")
@@ -552,10 +548,13 @@ if __name__ == "__main__":
         }:
             update(job, stage="queued", pid=None, queued=time.time())
     threading.Thread(target=worker, daemon=True).start()
+    host = os.getenv("CAPTURE_HOST", "127.0.0.1")
+    port = int(os.getenv("CAPTURE_PORT", "8080"))
+    print(f"API ProbeSDF en http://{host}:{port}", flush=True)
     serve(
         app,
-        host=os.getenv("CAPTURE_HOST", "127.0.0.1"),
-        port=int(os.getenv("CAPTURE_PORT", "8080")),
+        host=host,
+        port=port,
         threads=16,
         # Waitress rejects sizes equal to its limit. Flask enforces the inclusive limit.
         max_request_body_size=CHUNK + 1,

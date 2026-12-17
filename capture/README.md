@@ -2,21 +2,41 @@
 
 Aplicación web React para Android y PC con un proceso Linux que reconstruye un objeto estático. Los datos de cada captura se guardan en el servidor. El teléfono se ocupa de la cámara, la subida y el visor. El PLY conserva la resolución final del motor. El GLB del visor parte de la malla final LOD0, se simplifica hasta un objetivo de 150 000 triángulos y conserva el color por vértice. La escala es relativa.
 
+Guía rápida para levantarlo en un PC, con el celular o en remoto por Tailscale: [INICIO.md](INICIO.md).
+
 ## Iniciar en este equipo
 
-Desde la raíz de ProbeSDF, ejecuta:
+El procesador expone una API HTTP en el puerto **8080**. El cliente React tiene un servidor independiente en el **5173**. Cada uno puede ejecutarse en un equipo distinto. Desde la raíz del repositorio inicia los dos procesos en terminales separadas:
 
 ```bash
+# Terminal del procesador con GPU
 ./capture/start.sh
 ```
 
-Abre [la aplicación local](http://localhost:8080). Si ya hay un servidor activo, basta con abrir la dirección. Usa **Ver escena de ejemplo** para comparar dos mallas existentes, o **Grabar con la cámara** / **Importar video** para crear tu propia captura.
+```bash
+# Terminal del cliente
+./capture/start-client.sh
+```
 
-En Android conectado por USB con depuración autorizada, ejecuta en el PC `adb reverse tcp:8080 tcp:8080` y abre `http://localhost:8080` en Chrome del teléfono. Para uso por red, coloca un proxy HTTPS delante del servicio y sirve la página, la API y los archivos desde el mismo origen. Configura el proxy para admitir fragmentos de 4 MiB y entregar los eventos SSE sin almacenamiento intermedio. La cámara del navegador requiere un contexto seguro. [Acceso a la cámara](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+Abre [el estudio](http://localhost:5173) o consulta [el estado de la API](http://localhost:8080/health). Para conectar otro sistema al procesador, usa los [endpoints y el ejemplo de envío](API.md).
+
+Para usar dos equipos en una LAN, sustituye las direcciones de este ejemplo por sus IP reales:
+
+```bash
+# En el equipo con GPU
+CAPTURE_HOST=192.168.1.36 CAPTURE_PORT=8080 ./capture/start.sh
+
+# En el equipo que sirve React
+CAPTURE_API_URL=http://192.168.1.36:8080 CAPTURE_CLIENT_HOST=0.0.0.0 ./capture/start-client.sh
+```
+
+El navegador visita el puerto 5173 del equipo que sirve React. Ese proceso reenvía las peticiones de trabajos, descargas y eventos a la URL del procesador. El cliente conserva la cookie de propietario al enviar fragmentos y recibir eventos. Cambiar de servidor de datos requiere cookies y trabajos válidos en ese servidor.
+
+Para usar la cámara de Android por USB, inicia el cliente en el PC con escucha local o en todas sus interfaces, ejecuta `adb reverse tcp:5173 tcp:5173` y abre `http://localhost:5173` en Chrome del teléfono. Por Wi-Fi con HTTP, **Grabar con la cámara** solicita la cámara nativa trasera mediante el selector de video de Android. Al aceptar la toma, pulsa **Procesar video**. La previsualización en directo dentro de la página requiere HTTPS o localhost. En producción, sirve `web/dist` desde el servidor web del sistema final y reenvía `/jobs`, `/demo` y `/health` al procesador, con fragmentos de 4 MiB y SSE sin buffering. [Cámara del navegador](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 
 ## Flujo del usuario
 
-1. Graba aproximadamente 60 s alrededor de un objeto fijo, con una vuelta a media altura y otra desde arriba. El perfil inicial prefiere 1080p a 30 fps. Android y PC pueden importar MP4, MOV o WebM.
+1. Graba aproximadamente 60 s alrededor de un objeto fijo, en una sola vuelta horizontal continua. Para cubrir la parte superior, puedes elevar la cámara durante esa misma grabación. El perfil inicial prefiere 1080p a 30 fps. Android y PC pueden importar MP4, MOV o WebM.
 2. Reproduce la toma y pulsa **Procesar video**. La app guarda una copia local durante la subida cuando el navegador dispone de espacio. Si se corta la red, abre esa captura y reanuda. También se puede volver a seleccionar el mismo archivo.
 3. El servidor selecciona vistas, registra cámaras con COLMAP y estima las máscaras. Los tiempos dependen de la captura y el equipo. El historial del navegador permite recuperar el trabajo.
 4. En **Revisar el objeto**, el verde representa el primer plano. Añade o quita regiones con el pincel. Cambia de vista para examinar los lados. La caja amarilla debe contener el objeto. Puedes recalcularla después de corregir máscaras o ajustar centro y radio. Pulsa **Confirmar y reconstruir**.
@@ -47,6 +67,8 @@ capture/.venv/bin/python capture/demo.py ../DTU/dtu_scan63/ours
 |---|---|---|
 | `CAPTURE_DATA` | `capture/data` | Directorio privado de trabajos, eventos de estado y escenas. Debe tener espacio para cuadros, calibración, máscaras y mallas. |
 | `CAPTURE_HOST`, `CAPTURE_PORT` | `127.0.0.1`, `8080` | Escucha local del servicio. |
+| `CAPTURE_API_URL` | `http://127.0.0.1:8080` | Dirección del procesador vista desde el servidor del cliente React. |
+| `CAPTURE_CLIENT_HOST`, `CAPTURE_CLIENT_PORT` | `127.0.0.1`, `5173` | Interfaz y puerto del cliente React. |
 | `CAPTURE_TIMEOUT_SECONDS` | `5400` | Tiempo máximo por ejecución de preparación o reconstrucción antes de liberar la cola. |
 | `CAPTURE_SECURE_COOKIE` | `0` | Configurar `1` detrás de HTTPS para marcar la cookie como segura. |
 | `CAPTURE_RETENTION_DAYS` | `0` | Cero conserva los trabajos hasta que el usuario los borre. Un valor positivo elimina por antigüedad trabajos inactivos, incluidas subidas y revisiones abandonadas. |
