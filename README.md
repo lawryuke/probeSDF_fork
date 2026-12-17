@@ -1,6 +1,11 @@
 
 ![alt text](readme_images/Teaser.png "Teaser")
 
+> [!NOTE]
+> **This is an unofficial fork.** ProbeSDF was created by Briac Toussaint, Diego Thomas and Jean-Sébastien Franco (Inria, Morpheo team). All credit for the method, the paper and the reconstruction engine goes to them. The original repository is [gitlab.inria.fr/projects-morpheo/ProbeSDF](https://gitlab.inria.fr/projects-morpheo/ProbeSDF) (mirror: [github.com/btoussai/ProbeSDF](https://github.com/btoussai/ProbeSDF)).
+>
+> This fork only adds a [video capture app](#video-capture-app-added-in-this-fork) that turns a phone video into a mesh using the original engine, plus a small change in `src/sequence/ReconstructionVolume.cpp` so the engine reports each mesh once it is written. In the rest of this README, "our" and "we" refer to the original authors. Please report engine issues upstream, and cite the original paper below.
+
 # Project
 
 Welcome to the repository for our paper called "ProbeSDF", available [here](http://arxiv.org/abs/2412.10084).
@@ -37,9 +42,9 @@ You will find:
 
 Pytorch bindings for our fully-fused MLP implementation are available [here](https://gitlab.inria.fr/projects-morpheo/fusedmlp).
 
-## Video capture app
+## Video capture app (added in this fork)
 
-The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Quick start](capture/INICIO.md) · [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
+Not part of the original project. The local React app records or imports a video, reviews its masks and previews the reconstructed mesh. [Quick start](capture/INICIO.md) · [Setup and usage](capture/README.md) · [Implementation plan](docs/plan-video-a-malla.md)
 
 # Installation Requirements
 
